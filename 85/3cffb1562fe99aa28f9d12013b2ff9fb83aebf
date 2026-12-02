@@ -1,0 +1,27 @@
+.github/workflows/release.yml
+  s_6dc1ac284772c5::t_26bfc2d97cdacd 36
+packages/core/package.json
+  s_6dc1ac284772c5::t_c7b1836c1313a8 12-15
+packages/kanban/package.json
+  s_6dc1ac284772c5::t_ede996f5d0f8e9 12-15
+packages/storage/package.json
+  s_6dc1ac284772c5::t_3ddb3db259509e 12-15
+packages/vanilla/package.json
+  s_6dc1ac284772c5::t_11d9c5f1cf0375 12-15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "853cffb1562fe99aa28f9d12013b2ff9fb83aebf",
+  "prompts": {},
+  "sessions": {
+    "s_6dc1ac284772c5": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "33dd2213-8d52-43d8-886a-0b79a3aafdd8",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Fabián Rodríguez Gámez <fabianrg@ext.inditex.com>"
+    }
+  }
+}
