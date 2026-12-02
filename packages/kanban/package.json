@@ -1,6 +1,6 @@
 {
   "name": "@fabianrguez/kanban-react",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Customizable Kanban board component for React, styled with Tailwind CSS v4",
   "license": "MIT",
   "author": "Fabián Rodríguez",
@@ -45,7 +45,7 @@
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
     "tailwind-merge": "^3.0.0",
-    "@fabianrguez/kanban-core": "^0.1.0"
+    "@fabianrguez/kanban-core": "^0.2.0"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^6.6.0",
