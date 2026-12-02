@@ -1,0 +1,25 @@
+packages/core/package.json
+  s_6dc1ac284772c5::t_aafae893989b4a 13-14
+packages/kanban/package.json
+  s_6dc1ac284772c5::t_5a0621efef0d2f 13-14
+packages/storage/package.json
+  s_6dc1ac284772c5::t_e873f4cb6637b2 13-14
+packages/vanilla/package.json
+  s_6dc1ac284772c5::t_784ef24a3a1f8d 13-14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "4fdfa00346bb232c5dad32a4d411fb187292ef0a",
+  "prompts": {},
+  "sessions": {
+    "s_6dc1ac284772c5": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "33dd2213-8d52-43d8-886a-0b79a3aafdd8",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Fabián Rodríguez Gámez <fabianrg@ext.inditex.com>"
+    }
+  }
+}
