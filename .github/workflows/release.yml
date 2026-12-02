@@ -32,13 +32,13 @@ jobs:
           node-version: 22
           cache: npm
           registry-url: https://registry.npmjs.org
+      - name: Update npm (trusted publishing needs >= 11.5.1)
+        run: npm install -g npm@latest
       - run: npm ci
       - run: npm test
       - run: npm run build:packages
       - name: Publish packages not yet on npm (core first)
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-          NPM_CONFIG_PROVENANCE: "true"
+        # Autenticación por OIDC (Trusted Publishing): sin NPM_TOKEN; el provenance es automático
         run: |
           for p in core storage kanban vanilla; do
             NAME=$(node -p "require('./packages/$p/package.json').name")
