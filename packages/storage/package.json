@@ -10,7 +10,8 @@
     "directory": "packages/storage"
   },
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   },
   "keywords": [
     "kanban",
