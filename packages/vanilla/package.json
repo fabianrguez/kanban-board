@@ -9,6 +9,10 @@
     "url": "git+https://github.com/fabianrguez/kanban-board.git",
     "directory": "packages/vanilla"
   },
+  "homepage": "https://github.com/fabianrguez/kanban-board#readme",
+  "bugs": {
+    "url": "https://github.com/fabianrguez/kanban-board/issues"
+  },
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"

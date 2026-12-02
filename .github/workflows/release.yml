@@ -33,7 +33,7 @@ jobs:
           cache: npm
           registry-url: https://registry.npmjs.org
       - name: Update npm (trusted publishing needs >= 11.5.1)
-        run: npm install -g npm@latest
+        run: npm install -g npm@11
       - run: npm ci
       - run: npm test
       - run: npm run build:packages
