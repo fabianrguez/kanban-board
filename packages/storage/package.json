@@ -1,6 +1,6 @@
 {
   "name": "@fabianrguez/kanban-storage",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Ready-made storage adapters (localStorage, sessionStorage, IndexedDB) and React hooks for the Kanban board",
   "license": "MIT",
   "author": "Fabián Rodríguez",
@@ -54,7 +54,7 @@
     }
   },
   "dependencies": {
-    "@fabianrguez/kanban-core": "^0.2.0"
+    "@fabianrguez/kanban-core": "^0.2.1"
   },
   "devDependencies": {
     "@testing-library/react": "^16.1.0",

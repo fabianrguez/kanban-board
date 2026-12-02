@@ -1,6 +1,6 @@
 {
   "name": "@fabianrguez/kanban-core",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Framework-agnostic Kanban board state and logic",
   "license": "MIT",
   "author": "Fabián Rodríguez",
