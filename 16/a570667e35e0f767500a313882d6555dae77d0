@@ -1,0 +1,19 @@
+.github/workflows/release.yml
+  s_6dc1ac284772c5::t_c7ece7f4fba913 35-36,41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "16a570667e35e0f767500a313882d6555dae77d0",
+  "prompts": {},
+  "sessions": {
+    "s_6dc1ac284772c5": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "33dd2213-8d52-43d8-886a-0b79a3aafdd8",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Fabián Rodríguez Gámez <fabianrg@ext.inditex.com>"
+    }
+  }
+}
