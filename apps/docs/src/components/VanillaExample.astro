@@ -1,0 +1,137 @@
+---
+type Preset = "basic" | "controls" | "render" | "styled" | "shadcn" | "events" | "state";
+const { lang = "es", preset = "controls" } = Astro.props as { lang?: "es" | "en"; preset?: Preset };
+---
+
+<div class="not-content my-6 space-y-2" data-vanilla-example data-lang={lang} data-preset={preset}>
+  <div data-toolbar class="flex flex-wrap items-center gap-2 empty:hidden"></div>
+  <div data-board class="overflow-x-auto rounded-lg border border-slate-300 bg-white dark:border-zinc-800 dark:bg-zinc-950"></div>
+  <pre data-output class="hidden max-h-40 overflow-auto rounded-md border border-slate-300 bg-white p-2 text-xs text-slate-700"></pre>
+</div>
+
+<script>
+  import { createKanban } from "@fabianrguez/kanban-vanilla";
+  import type { Board, KanbanOptions } from "@fabianrguez/kanban-vanilla";
+
+  const text = {
+    es: {
+      todo: "Por hacer", doing: "En curso", done: "Hecho", task: "Tarea", drop: "Suelta aquí",
+      add: "Añadir tarjeta desde fuera", reset: "Reiniciar", clear: "Limpiar", empty: "Aún no hay eventos",
+      labels: { addCard: "+ Añadir tarjeta", addColumn: "+ Añadir columna", emptyColumn: "Sin tarjetas", add: "Añadir", cancel: "Cancelar", save: "Guardar", newCardTitle: "Título de la nueva tarjeta", newColumnTitle: "Título de la nueva columna" },
+    },
+    en: { todo: "To do", doing: "In progress", done: "Done", task: "Task", drop: "Drop here", add: "Add a card from outside", reset: "Reset", clear: "Clear", empty: "No events yet", labels: {} },
+  } as const;
+
+  const btn = "rounded-md border border-slate-300 bg-white px-2 py-1 text-xs text-slate-700 hover:bg-slate-100";
+  const tags: Record<string, string> = { high: "bg-red-100 text-red-700", low: "bg-emerald-100 text-emerald-700" };
+
+  document.querySelectorAll<HTMLElement>("[data-vanilla-example]").forEach((root) => {
+    const lang = (root.dataset.lang as "es" | "en") ?? "es";
+    const preset = root.dataset.preset ?? "controls";
+    const t = text[lang];
+    const el = root.querySelector<HTMLElement>("[data-board]")!;
+    const toolbar = root.querySelector<HTMLElement>("[data-toolbar]")!;
+    const output = root.querySelector<HTMLElement>("[data-output]")!;
+
+    const sample = (): Board => ({
+      columns: [
+        { id: "todo", title: t.todo, cards: [{ id: "1", title: `${t.task} A`, description: "", data: { priority: "high" } }, { id: "2", title: `${t.task} B`, data: { priority: "low" } }] },
+        { id: "doing", title: t.doing, cards: [{ id: "3", title: `${t.task} C` }] },
+        { id: "done", title: t.done, cards: [] },
+      ],
+    });
+
+    const options: KanbanOptions = { defaultBoard: sample(), labels: { ...t.labels } };
+    const button = (label: string, onClick: () => void) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = label;
+      b.className = btn;
+      b.style.fontSize = "0.75rem";
+      b.addEventListener("click", onClick);
+      toolbar.append(b);
+    };
+
+    if (preset === "controls") Object.assign(options, { allowAddCard: true, allowAddColumn: true, allowEdit: true, allowRemove: true });
+
+    if (preset === "render") {
+      options.renderCard = ({ card }) => {
+        const row = document.createElement("div");
+        row.className = "flex items-center justify-between gap-2 text-sm text-slate-900";
+        const title = document.createElement("span");
+        title.textContent = card.title;
+        row.append(title);
+        const p = String(card.data?.priority ?? "");
+        if (tags[p]) {
+          const badge = document.createElement("span");
+          badge.className = `rounded-full px-2 py-0.5 text-[11px] font-medium ${tags[p]}`;
+          badge.textContent = p;
+          row.append(badge);
+        }
+        return row;
+      };
+      options.renderColumnHeader = ({ column }) => `${column.title} (${column.cards.length})`;
+      options.renderEmptyColumn = () => t.drop;
+    }
+
+    if (preset === "styled") {
+      options.classNames = { column: "bg-indigo-50", card: "border-l-4 border-indigo-400" };
+    }
+
+    if (preset === "shadcn") {
+      Object.assign(options, {
+        allowAddCard: true,
+        allowEdit: true,
+        allowRemove: true,
+        classNames: {
+          board: "gap-3",
+          column: "w-72 rounded-lg border border-zinc-200 bg-zinc-50/60 p-2 dark:border-zinc-800 dark:bg-zinc-900/50",
+          columnTitle: "text-sm font-medium tracking-tight text-zinc-950 dark:text-zinc-50",
+          card: "rounded-lg border border-zinc-200 bg-white p-3 shadow-sm hover:shadow-md dark:border-zinc-800 dark:bg-zinc-950",
+          cardTitle: "text-sm font-medium text-zinc-950 dark:text-zinc-50",
+          cardDescription: "text-xs text-zinc-500 dark:text-zinc-400",
+          button: "rounded-md border-0 bg-transparent px-1.5 py-1 text-xs font-medium text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-50",
+          input: "h-9 rounded-md border border-zinc-200 bg-white px-3 text-sm text-zinc-950 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-50",
+          addCard: "rounded-md border-0 bg-transparent px-2 py-1.5 text-sm font-medium text-zinc-500 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800",
+        },
+      } satisfies Partial<KanbanOptions>);
+    }
+
+    let kanban: ReturnType<typeof createKanban>;
+
+    if (preset === "events") {
+      Object.assign(options, { allowAddCard: true, allowEdit: true, allowRemove: true });
+      const lines: string[] = [];
+      const log = (line: string) => {
+        lines.unshift(line);
+        output.textContent = lines.slice(0, 20).join("\n");
+      };
+      output.classList.remove("hidden");
+      output.textContent = t.empty;
+      options.onCardMove = (e) => log(`onCardMove  ${e.card.title}: ${e.fromColumnId} → ${e.toColumnId} [${e.toIndex}]`);
+      options.onColumnMove = (e) => log(`onColumnMove  ${e.column.title}: ${e.fromIndex} → ${e.toIndex}`);
+      options.onCardAdd = (c, col) => log(`onCardAdd  ${c.title} (${col})`);
+      options.onCardEdit = (c) => log(`onCardEdit  ${c.title}`);
+      options.onCardRemove = (c) => log(`onCardRemove  ${c.title}`);
+      button(t.clear, () => { lines.length = 0; output.textContent = t.empty; });
+    }
+
+    if (preset === "state") {
+      Object.assign(options, { allowAddCard: true, allowRemove: true });
+      output.classList.remove("hidden");
+      const show = (b: Board) => (output.textContent = JSON.stringify(b.columns.map((c) => ({ [c.title]: c.cards.map((k) => k.title) })), null, 1));
+      options.onChange = show;
+      show(options.defaultBoard!);
+      button(t.add, () => {
+        const b = kanban.getBoard();
+        kanban.setBoard({
+          columns: b.columns.map((c, i) => (i === 0 ? { ...c, cards: [...c.cards, { id: crypto.randomUUID(), title: `${t.task} ${Date.now() % 1000}` }] } : c)),
+        });
+      });
+      button(t.reset, () => kanban.setBoard(sample()));
+    }
+
+    kanban = createKanban(el, options);
+    (root as HTMLElement & { kanban?: typeof kanban }).kanban = kanban;
+  });
+</script>

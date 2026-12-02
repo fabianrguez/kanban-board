@@ -1,0 +1,77 @@
+---
+title: Basic usage
+description: Render your first board with React in a few lines and learn the data model.
+---
+import { Basic } from "../../../../components/Examples";
+
+`<KanbanBoard />` renders columns of cards that can be dragged between columns and reordered. In its simplest form (**uncontrolled mode**) it keeps the state itself: you only give it an initial board.
+
+<Basic lang="en" client:load />
+
+## Minimal example
+
+```tsx
+import { KanbanBoard, type Board } from "@fabianrguez/kanban-react";
+
+const initial: Board = {
+  columns: [
+    { id: "todo", title: "To do", cards: [{ id: "1", title: "Task A" }, { id: "2", title: "Task B" }] },
+    { id: "doing", title: "In progress", cards: [{ id: "3", title: "Task C" }] },
+    { id: "done", title: "Done", cards: [] },
+  ],
+};
+
+export function App() {
+  return <KanbanBoard defaultBoard={initial} />;
+}
+```
+
+Remember to [install the package and scan it with Tailwind](/en/installation/), otherwise the classes will not be generated.
+
+## The data model
+
+A board is plain, serializable JSON, so you can store it anywhere.
+
+| Type | Fields |
+|---|---|
+| `Board` | `columns: Column[]` |
+| `Column` | `id: string`, `title: string`, `cards: Card[]` |
+| `Card` | `id: string`, `title: string`, `description?: string`, `data?: Record<string, unknown>` |
+
+- **`id`** must be unique and stable: it identifies the item while dragging.
+- **`data`** is a free-form bag for your own fields (priority, assignee, due date…). The default card ignores it, but [`renderCard`](/en/react/render-props/) receives it.
+
+## Persist
+
+By default nothing is saved. Pass a `storage` adapter and the board is restored on the next visit and saved after every change. `@fabianrguez/kanban-storage` ships adapters and hooks for localStorage, sessionStorage and IndexedDB:
+
+```tsx
+import { useLocalStorage } from "@fabianrguez/kanban-storage/react";
+
+const storage = useLocalStorage("my-board");
+<KanbanBoard defaultBoard={initial} storage={storage} />
+```
+
+`defaultBoard` is only used when nothing is stored yet. You can also write your own adapter (a REST API, for example): see [Storage](/en/guides/storage/).
+
+## React to changes
+
+`onChange` receives the whole new board after every change, the easiest way to save it elsewhere:
+
+```tsx
+<KanbanBoard defaultBoard={initial} onChange={(board) => api.saveBoard(board)} />
+```
+
+To own the state yourself, see [controlled mode](/en/react/controlled/). To react to specific actions (a card moved, a column removed), see [events](/en/react/events/).
+
+## Layout and sizing
+
+- The board is a horizontal flex container with `overflow-x: auto`: with many columns it scrolls sideways.
+- Each column is `w-72` (18rem). Change it with [`classNames.column`](/en/react/styling/).
+- The board has no fixed height; give its parent one if you want columns to fill the screen.
+
+## Next steps
+
+- [Optional controls](/en/react/controls/): add, edit and delete.
+- [Events](/en/react/events/) and [render props](/en/react/render-props/).
+- [Styling](/en/react/styling/) and [custom examples](/en/react/examples/).

@@ -1,0 +1,66 @@
+---
+title: State
+description: Read, replace and synchronize the board in vanilla JS; use the core store for custom wiring.
+---
+import VanillaExample from "../../../../components/VanillaExample.astro";
+
+The vanilla adapter has no controlled mode. Instead, the board owns its state and you **read it, replace it and observe it** through the controller. The demo shows the current board below; the button adds a card from outside via `setBoard`.
+
+<VanillaExample lang="en" preset="state" />
+
+## Read and write
+
+```ts
+const kanban = createKanban(el, { defaultBoard, onChange: render });
+
+const board = kanban.getBoard();          // current snapshot
+kanban.setBoard({ columns: [] });         // replace everything
+```
+
+`setBoard` does not fire card or column events; it does call `onChange`, so your mirror stays in sync.
+
+## Transform with `boardUtils`
+
+Pure helpers return a new board without mutating the old one:
+
+```ts
+import { boardUtils } from "@fabianrguez/kanban-vanilla";
+
+const next = boardUtils.addCard(kanban.getBoard(), "todo", { id: crypto.randomUUID(), title: "From outside" });
+kanban.setBoard(next);
+```
+
+Available: `moveCard`, `moveColumn`, `addCard`, `updateCard`, `removeCard`, `addColumn`, `updateColumn`, `removeColumn`. See [controlled mode in React](/en/react/controlled/) for the signatures.
+
+## Sync with a server
+
+```ts
+const kanban = createKanban(el, {
+  defaultBoard: await api.getBoard(),
+  onChange: (board) => api.saveBoard(board),
+});
+
+socket.on("board", (board) => kanban.setBoard(board)); // remote updates
+```
+
+To avoid echo loops, ignore `onChange` calls that come from your own `setBoard` (e.g. compare with the last received board).
+
+## Use the core store directly
+
+`createKanbanStore` is the same engine the adapters use. Use it if you want to build your own UI or share one state between several views:
+
+```ts
+import { createKanbanStore } from "@fabianrguez/kanban-vanilla";
+import { createLocalStorage } from "@fabianrguez/kanban-storage";
+
+const store = createKanbanStore({ defaultBoard, storage: createLocalStorage("shared") });
+const unsubscribe = store.subscribe((state) => console.log(state));
+
+store.addCard("todo", { id: "9", title: "From the store" });
+store.moveCard("9", "done", 0);
+```
+
+## Caveats
+
+- `destroy()` does not clear localStorage.
+- `getBoard()` returns the live snapshot: treat it as read-only and use `boardUtils` to derive new boards.

@@ -1,0 +1,16 @@
+{
+  "name": "kanban-board-root",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w demo",
+    "dev:docs": "npm run dev -w docs",
+    "start:docs": "npm run dev -w docs",
+    "build": "npm run build -w @fabianrguez/kanban-core && npm run build -w @fabianrguez/kanban-storage && npm run build -w @fabianrguez/kanban-react && npm run build -w @fabianrguez/kanban-vanilla && npm run build -w demo && npm run build -w docs",
+    "test": "npm run test -w @fabianrguez/kanban-core && npm run test -w @fabianrguez/kanban-storage && npm run test -w @fabianrguez/kanban-react && npm run test -w @fabianrguez/kanban-vanilla",
+    "build:packages": "npm run build -w @fabianrguez/kanban-core && npm run build -w @fabianrguez/kanban-storage && npm run build -w @fabianrguez/kanban-react && npm run build -w @fabianrguez/kanban-vanilla"
+  }
+}

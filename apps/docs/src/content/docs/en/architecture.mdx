@@ -1,0 +1,23 @@
+---
+title: Architecture
+description: Framework-agnostic core and per-framework adapters.
+---
+
+The library follows the TanStack approach: a **UI-free core** and **thin adapters** per framework.
+
+| Package | Role |
+|---|---|
+| `@fabianrguez/kanban-core` | Types, pure state functions (`boardUtils`), subscribable store (`createKanbanStore`) and `labels`. No UI dependencies. |
+| `@fabianrguez/kanban-react` | React adapter (`<KanbanBoard />`), using `@dnd-kit`. |
+| `@fabianrguez/kanban-vanilla` | DOM adapter (`createKanban()`), using `@dnd-kit/dom`. |
+| `@fabianrguez/kanban-storage` | Ready-made storage adapters (localStorage, sessionStorage, IndexedDB) and React hooks. Optional. |
+
+All behavior (move, reorder, CRUD, persistence) lives in the core; adapters only render and wire up dragging. To support another framework (Vue, Svelte, Solid…) just write an adapter on top of `createKanbanStore`.
+
+```ts
+import { createKanbanStore } from "@fabianrguez/kanban-core";
+
+const store = createKanbanStore({ defaultBoard: board });
+store.subscribe((board) => console.log(board));
+store.actions.moveCard(/* ... */);
+```

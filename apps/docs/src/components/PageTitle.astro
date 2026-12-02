@@ -1,0 +1,39 @@
+---
+import Default from "@astrojs/starlight/components/PageTitle.astro";
+
+const [, lang = "en", ...rest] = Astro.url.pathname.split("/");
+const slug = rest.filter(Boolean).join("/") || "index";
+const mdUrl = `/${lang}/${slug}.md`;
+const t = lang === "es"
+  ? { copy: "Copiar como Markdown", copied: "¡Copiado!", view: "Ver Markdown", ai: "Para IA: llms.txt" }
+  : { copy: "Copy as Markdown", copied: "Copied!", view: "View Markdown", ai: "For AI: llms.txt" };
+---
+
+<Default {...Astro.props}><slot /></Default>
+<div class="md-actions" data-md={mdUrl} data-copied={t.copied}>
+  <button type="button" data-copy>{t.copy}</button>
+  <a href={mdUrl} target="_blank" rel="noopener">{t.view}</a>
+  <a href="/llms.txt" target="_blank" rel="noopener">{t.ai}</a>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>(".md-actions").forEach((el) => {
+    const btn = el.querySelector<HTMLButtonElement>("[data-copy]")!;
+    const label = btn.textContent;
+    btn.addEventListener("click", async () => {
+      const text = await (await fetch(el.dataset.md!)).text();
+      await navigator.clipboard.writeText(text);
+      btn.textContent = el.dataset.copied!;
+      setTimeout(() => (btn.textContent = label), 1500);
+    });
+  });
+</script>
+
+<style>
+  .md-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; font-size: var(--sl-text-xs); }
+  .md-actions button, .md-actions a {
+    padding: 0.25rem 0.65rem; border: 1px solid var(--sl-color-hairline); border-radius: 999px;
+    background: none; color: var(--sl-color-gray-2); text-decoration: none; cursor: pointer; font: inherit;
+  }
+  .md-actions button:hover, .md-actions a:hover { border-color: var(--sl-color-accent); color: var(--sl-color-white); }
+</style>

@@ -1,0 +1,71 @@
+---
+title: Optional controls
+description: Enable adding, editing and deleting cards and columns. Everything is hidden by default.
+---
+import { Controls } from "../../../../components/Examples";
+
+By default the board only lets you **drag**: no add, edit or delete buttons are shown. You opt in to each capability with a boolean prop, so the UI always matches what the user may do.
+
+<Controls lang="en" client:load />
+
+## The flags
+
+| Prop | Enables |
+|---|---|
+| `allowAddCard` | A “+ Add card” button at the end of every column, with an inline form. |
+| `allowAddColumn` | A “+ Add column” slot after the last column. |
+| `allowEdit` | Edit buttons: rename a column and edit a card. |
+| `allowRemove` | Delete buttons on cards and columns. |
+| `disableDrag` | The opposite: turns dragging off (cards and columns). |
+
+All default to `false`.
+
+```tsx
+<KanbanBoard defaultBoard={board} allowAddCard allowAddColumn allowEdit allowRemove />
+```
+
+## Common recipes
+
+**Read-only board** (a dashboard, a public page):
+
+```tsx
+<KanbanBoard board={board} disableDrag />
+```
+
+**Permission based:**
+
+```tsx
+<KanbanBoard
+  board={board}
+  onChange={setBoard}
+  allowAddCard={user.can("create")}
+  allowEdit={user.can("update")}
+  allowRemove={user.role === "admin"}
+/>
+```
+
+**Cards only, fixed columns:** enable `allowAddCard` and `allowEdit`; leave `allowAddColumn` out.
+
+## Knowing what happened
+
+Each action fires an event (`onCardAdd`, `onCardEdit`, `onCardRemove`, `onColumnAdd`…):
+
+```tsx
+<KanbanBoard
+  defaultBoard={board}
+  allowAddCard
+  onCardAdd={(card, columnId) => api.createCard({ ...card, columnId })}
+/>
+```
+
+See [events](/en/react/events/) for the full list.
+
+## Customize forms and buttons
+
+- Texts: [`labels`](/en/guides/i18n/).
+- Look: the `button`, `input`, `addCard` and `addColumn` slots in [`classNames`](/en/react/styling/).
+- The add-card form can be replaced with [`renderAddCard`](/en/react/render-props/).
+
+:::note
+These flags only control what the **UI** offers. They are not a security boundary: validate permissions on your server too.
+:::

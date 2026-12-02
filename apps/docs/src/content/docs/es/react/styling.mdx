@@ -1,0 +1,66 @@
+---
+title: Estilos
+description: Estiliza cada parte del tablero con clases de Tailwind, slots y atributos data.
+---
+import { Styled } from "../../../../components/Examples";
+
+La librería **no incluye CSS**: todo son clases de Tailwind que puedes sobrescribir. Usa `className` para la raíz y `classNames` para apuntar a cada parte (slot).
+
+<Styled lang="es" client:load />
+
+```tsx
+<KanbanBoard
+  defaultBoard={board}
+  classNames={{ column: "bg-indigo-50", card: "border-l-4 border-indigo-400" }}
+/>
+```
+
+## Slots
+
+| Slot | Elemento |
+|---|---|
+| `board` | El contenedor horizontal de columnas. |
+| `column` | Una columna. |
+| `columnHeader` | La fila de cabecera (título y botones). |
+| `columnTitle` | El título de la columna. |
+| `columnBody` | La lista de tarjetas. |
+| `card` | Una tarjeta. |
+| `cardTitle` / `cardDescription` | Título y descripción de la tarjeta por defecto. |
+| `button` | Botones de editar, borrar, guardar y cancelar. |
+| `input` | Campos de texto de los formularios. |
+| `addCard` / `addColumn` | Los disparadores “+ Añadir”. |
+
+## Cómo se combinan las clases
+
+Tus clases se combinan con las de por defecto mediante `tailwind-merge`, así que **las tuyas ganan** en los conflictos: `classNames={{ column: "w-96" }}` reemplaza el `w-72` por defecto en lugar de pelearse con él.
+
+## Estados con atributos data
+
+Los elementos arrastrables exponen `data-dragging` mientras se arrastran, para estilizarlo sin JS:
+
+```tsx
+classNames={{ card: "data-[dragging]:opacity-40 data-[dragging]:ring-2 ring-indigo-400" }}
+```
+
+## Modo oscuro
+
+Añade variantes `dark:` en tus clases como de costumbre. Si tu app cambia de tema con un atributo `data-theme` en lugar de la clase `dark`, declara la variante en tu CSS:
+
+```css
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+```
+
+## Tailwind debe ver la librería
+
+Como las clases viven en `node_modules`, indica a Tailwind v4 que las escanee:
+
+```css
+@import "tailwindcss";
+@source "../node_modules/@fabianrguez/kanban-react/dist";
+```
+
+## Consejos
+
+- El slot `button` estiliza varios botones a la vez. Mantén sus clases neutras (sin fondo de color).
+- Para cambios estructurales prefiere [render props](/es/react/render-props/); para lo visual, classNames.
+- Mira temas completos en los [ejemplos personalizados](/es/react/examples/), incluido el estilo shadcn/ui en claro y oscuro.

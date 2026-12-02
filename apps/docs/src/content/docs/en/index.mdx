@@ -1,0 +1,33 @@
+---
+title: Introduction
+description: "Customizable Kanban board with drag and drop, styled with Tailwind CSS v4. Framework-agnostic core with React and vanilla JS adapters."
+---
+import { CardGrid, LinkCard } from "@astrojs/starlight/components";
+
+**`@fabianrguez/kanban-react`** is a Kanban board component for React: columns of cards you drag around to reflect the state of a workflow (to do, in progress, done…).
+
+## What it's for
+
+It lets you add a task board to your app without building it from scratch or being locked into a fixed design. Typical uses: project and task management, sales or hiring pipelines, issue tracking, editorial planning.
+
+## Features
+
+- **Drag and drop** cards between columns and reorder columns, with keyboard support (built on `@dnd-kit`).
+- **Fully customizable**: render props (`renderCard`, `renderColumnHeader`, …) and per-slot `classNames` with Tailwind.
+- **Controlled or uncontrolled**, with optional `localStorage` persistence.
+- **Create, edit and delete** cards and columns (opt-in), with an event for every action.
+- **Translatable**: change the UI texts with the `labels` prop.
+- **TypeScript** out of the box.
+
+## When not to use it
+
+It has no backend, users or sync: the component manages the UI and board state; you decide where to store it (`onChange`).
+
+## Pick your framework
+
+<CardGrid>
+  <LinkCard title="React" description="`<KanbanBoard />` component with dnd-kit." href="/en/react/quick-start/" />
+  <LinkCard title="Vanilla JS" description="`createKanban()` with no framework, using @dnd-kit/dom." href="/en/vanilla/quick-start/" />
+</CardGrid>
+
+Both share the same core: read the [architecture](/en/architecture/).

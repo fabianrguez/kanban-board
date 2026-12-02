@@ -1,0 +1,81 @@
+---
+title: Props reference
+description: Every prop of KanbanBoard and every exported type.
+---
+
+## Props
+
+### State
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `board` | `Board` | — | Controlled mode. Use together with `onChange`. |
+| `defaultBoard` | `Board` | — | Initial state (uncontrolled mode). |
+| `onChange` | `(board: Board) => void` | — | Called with the new board after every change. |
+| `storage` | `StorageAdapter` | — | Where to persist the board, sync or async. See [storage](/en/guides/storage/). |
+| `onStorageError` | `(error) => void` | `console.error` | Load/save errors of `storage`. |
+
+### Events
+
+See [Events](/en/react/events/) for payloads.
+
+| Prop | Type |
+|---|---|
+| `onCardMove` | `(e: CardMoveEvent) => void` |
+| `onColumnMove` | `(e: ColumnMoveEvent) => void` |
+| `onCardAdd` / `onCardEdit` / `onCardRemove` | `(card: Card, columnId: string) => void` |
+| `onColumnAdd` / `onColumnEdit` / `onColumnRemove` | `(column: Column) => void` |
+
+### Rendering
+
+See [Render props](/en/react/render-props/).
+
+| Prop | Type | Context |
+|---|---|---|
+| `renderCard` | `(ctx) => ReactNode` | `card, column, isDragging, isOverlay, actions, classNames` |
+| `renderColumnHeader` | `(ctx) => ReactNode` | `column, actions, classNames` |
+| `renderEmptyColumn` | `(column) => ReactNode` | — |
+| `renderAddCard` | `(ctx) => ReactNode` | `column, addCard, classNames` |
+
+### Styling and text
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `className` | `string` | — | Root classes. |
+| `classNames` | `Partial<Record<ClassSlot, string>>` | — | Classes per slot; merged with tailwind-merge. |
+| `labels` | `Partial<Labels>` | English | UI texts. See [translating](/en/guides/i18n/). |
+
+### Controls
+
+| Prop | Type | Default |
+|---|---|---|
+| `allowAddCard` | `boolean` | `false` |
+| `allowAddColumn` | `boolean` | `false` |
+| `allowEdit` | `boolean` | `false` |
+| `allowRemove` | `boolean` | `false` |
+| `disableDrag` | `boolean` | `false` |
+
+## Types
+
+```ts
+interface Card { id: string; title: string; description?: string; data?: Record<string, unknown> }
+interface Column { id: string; title: string; cards: Card[] }
+interface Board { columns: Column[] }
+
+interface CardMoveEvent { card: Card; fromColumnId: string; toColumnId: string; toIndex: number }
+interface ColumnMoveEvent { column: Column; fromIndex: number; toIndex: number }
+
+type ClassSlot =
+  | "board" | "column" | "columnHeader" | "columnTitle" | "columnBody"
+  | "card" | "cardTitle" | "cardDescription"
+  | "button" | "input" | "addCard" | "addColumn";
+```
+
+## Exports
+
+| Export | Description |
+|---|---|
+| `KanbanBoard` | The component. |
+| `boardUtils` | Pure functions to transform boards (see [controlled mode](/en/react/controlled/)). |
+| `defaultLabels` | The English labels. |
+| Types | `Board`, `Card`, `Column`, `ClassNames`, `ClassSlot`, `Labels`, `CardMoveEvent`, `ColumnMoveEvent` |

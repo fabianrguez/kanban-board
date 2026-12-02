@@ -1,0 +1,71 @@
+---
+title: Controles opcionales
+description: Activa añadir, editar y borrar tarjetas y columnas. Todo está oculto por defecto.
+---
+import { Controls } from "../../../../components/Examples";
+
+Por defecto el tablero solo permite **arrastrar**: no se muestran botones de añadir, editar ni borrar. Activas cada capacidad con una prop booleana, de modo que la interfaz siempre refleja lo que el usuario puede hacer.
+
+<Controls lang="es" client:load />
+
+## Las banderas
+
+| Prop | Activa |
+|---|---|
+| `allowAddCard` | Un botón “+ Añadir tarjeta” al final de cada columna, con formulario en línea. |
+| `allowAddColumn` | Un hueco “+ Añadir columna” tras la última columna. |
+| `allowEdit` | Botones de edición: renombrar columna y editar tarjeta. |
+| `allowRemove` | Botones de borrado en tarjetas y columnas. |
+| `disableDrag` | Lo contrario: desactiva el arrastre (tarjetas y columnas). |
+
+Todas valen `false` por defecto.
+
+```tsx
+<KanbanBoard defaultBoard={board} allowAddCard allowAddColumn allowEdit allowRemove />
+```
+
+## Recetas habituales
+
+**Tablero de solo lectura** (un dashboard, una página pública):
+
+```tsx
+<KanbanBoard board={board} disableDrag />
+```
+
+**Según permisos:**
+
+```tsx
+<KanbanBoard
+  board={board}
+  onChange={setBoard}
+  allowAddCard={user.can("create")}
+  allowEdit={user.can("update")}
+  allowRemove={user.role === "admin"}
+/>
+```
+
+**Solo tarjetas, columnas fijas:** activa `allowAddCard` y `allowEdit`; deja fuera `allowAddColumn`.
+
+## Saber qué ha pasado
+
+Cada acción dispara un evento (`onCardAdd`, `onCardEdit`, `onCardRemove`, `onColumnAdd`…):
+
+```tsx
+<KanbanBoard
+  defaultBoard={board}
+  allowAddCard
+  onCardAdd={(card, columnId) => api.createCard({ ...card, columnId })}
+/>
+```
+
+Consulta los [eventos](/es/react/events/) para ver la lista completa.
+
+## Personalizar formularios y botones
+
+- Textos: [`labels`](/es/guides/i18n/).
+- Aspecto: los slots `button`, `input`, `addCard` y `addColumn` en [`classNames`](/es/react/styling/).
+- El formulario de añadir tarjeta se puede sustituir con [`renderAddCard`](/es/react/render-props/).
+
+:::note
+Estas banderas solo controlan lo que ofrece la **interfaz**. No son una barrera de seguridad: valida los permisos también en tu servidor.
+:::

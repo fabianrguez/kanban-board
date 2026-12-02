@@ -1,0 +1,66 @@
+---
+title: Estado
+description: Lee, reemplaza y sincroniza el tablero en vanilla JS; usa el store del core para integraciones propias.
+---
+import VanillaExample from "../../../../components/VanillaExample.astro";
+
+El adaptador vanilla no tiene modo controlado. En su lugar, el tablero es dueño de su estado y tú **lo lees, lo reemplazas y lo observas** mediante el controlador. La demo muestra el tablero actual debajo; el botón añade una tarjeta desde fuera con `setBoard`.
+
+<VanillaExample lang="es" preset="state" />
+
+## Leer y escribir
+
+```ts
+const kanban = createKanban(el, { defaultBoard, onChange: render });
+
+const board = kanban.getBoard();          // instantánea actual
+kanban.setBoard({ columns: [] });         // reemplaza todo
+```
+
+`setBoard` no dispara eventos de tarjeta o columna; sí llama a `onChange`, así que tu copia se mantiene sincronizada.
+
+## Transformar con `boardUtils`
+
+Funciones puras que devuelven un tablero nuevo sin mutar el anterior:
+
+```ts
+import { boardUtils } from "@fabianrguez/kanban-vanilla";
+
+const next = boardUtils.addCard(kanban.getBoard(), "todo", { id: crypto.randomUUID(), title: "Desde fuera" });
+kanban.setBoard(next);
+```
+
+Disponibles: `moveCard`, `moveColumn`, `addCard`, `updateCard`, `removeCard`, `addColumn`, `updateColumn`, `removeColumn`. Mira el [modo controlado de React](/es/react/controlled/) para las firmas.
+
+## Sincronizar con un servidor
+
+```ts
+const kanban = createKanban(el, {
+  defaultBoard: await api.getBoard(),
+  onChange: (board) => api.saveBoard(board),
+});
+
+socket.on("board", (board) => kanban.setBoard(board)); // cambios remotos
+```
+
+Para evitar bucles de eco, ignora las llamadas a `onChange` provocadas por tu propio `setBoard` (por ejemplo, comparando con el último tablero recibido).
+
+## Usar directamente el store del core
+
+`createKanbanStore` es el mismo motor que usan los adaptadores. Úsalo si quieres construir tu propia interfaz o compartir un estado entre varias vistas:
+
+```ts
+import { createKanbanStore } from "@fabianrguez/kanban-vanilla";
+import { createLocalStorage } from "@fabianrguez/kanban-storage";
+
+const store = createKanbanStore({ defaultBoard, storage: createLocalStorage("compartido") });
+const unsubscribe = store.subscribe((state) => console.log(state));
+
+store.addCard("todo", { id: "9", title: "Desde el store" });
+store.moveCard("9", "done", 0);
+```
+
+## A tener en cuenta
+
+- `destroy()` no borra localStorage.
+- `getBoard()` devuelve la instantánea viva: trátala como solo lectura y usa `boardUtils` para derivar tableros nuevos.

@@ -1,0 +1,56 @@
+---
+title: Styling
+description: Style the vanilla board with Tailwind classes and slots, including a shadcn/ui look in light and dark.
+---
+import VanillaExample from "../../../../components/VanillaExample.astro";
+
+Styling works like in React: no CSS shipped, Tailwind classes per **slot**, and yours win over the defaults.
+
+<VanillaExample lang="en" preset="styled" />
+
+```ts
+createKanban(el, {
+  defaultBoard,
+  className: "p-4",
+  classNames: { column: "bg-indigo-50", card: "border-l-4 border-indigo-400" },
+});
+```
+
+## Slots
+
+`board`, `column`, `columnHeader`, `columnTitle`, `columnBody`, `card`, `cardTitle`, `cardDescription`, `button`, `input`, `addCard`, `addColumn`. See the full table in [React styling](/en/react/styling/); the meaning is identical.
+
+Dragged elements expose `data-dragging`:
+
+```ts
+classNames: { card: "data-[dragging]:opacity-40 data-[dragging]:ring-2" }
+```
+
+## Change styles at runtime
+
+```ts
+kanban.update({ classNames: { card: "border-emerald-400" } });
+```
+
+## shadcn/ui style, light and dark
+
+Zinc palette with `dark:` variants (works with `data-theme="dark"` if you declare the [custom variant](/en/react/styling/)). Toggle the site theme to see it change.
+
+<VanillaExample lang="en" preset="shadcn" />
+
+```ts
+createKanban(el, {
+  defaultBoard,
+  allowAddCard: true,
+  classNames: {
+    column: "w-72 rounded-lg border border-zinc-200 bg-zinc-50/60 p-2 dark:border-zinc-800 dark:bg-zinc-900/50",
+    card: "rounded-lg border border-zinc-200 bg-white p-3 shadow-sm dark:border-zinc-800 dark:bg-zinc-950",
+    cardTitle: "text-sm font-medium text-zinc-950 dark:text-zinc-50",
+    button: "rounded-md border-0 bg-transparent px-1.5 py-1 text-xs text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800",
+  },
+});
+```
+
+:::note
+The `button` slot styles several buttons (edit, delete, save, cancel). Keep it neutral.
+:::

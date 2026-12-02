@@ -1,0 +1,114 @@
+---
+title: Render props
+description: Take over how cards, column headers, empty columns and the add-card form are drawn.
+---
+import { RenderProps } from "../../../../components/Examples";
+
+The board handles dragging, sorting and state. **You decide what things look like** with render props: functions that receive a context and return React nodes.
+
+<RenderProps lang="en" client:load />
+
+This renders a custom header (with a counter), a card with a priority badge read from `card.data`, and a message for empty columns.
+
+## Available render props
+
+| Prop | Replaces | Context |
+|---|---|---|
+| `renderCard` | The content of a card | `card`, `column`, `isDragging`, `isOverlay`, `actions`, `classNames` |
+| `renderColumnHeader` | The column header (title and buttons) | `column`, `actions`, `classNames` |
+| `renderEmptyColumn` | The “No cards” placeholder | the `column` |
+| `renderAddCard` | The add-card form | `column`, `addCard`, `classNames` |
+
+`renderCard` replaces only the **content**: the shell (border, background, drag behavior) is still provided by the board and styled with [`classNames.card`](/en/react/styling/).
+
+## Custom card
+
+```tsx
+<KanbanBoard
+  defaultBoard={board}
+  renderCard={({ card }) => (
+    <div className="flex items-center justify-between gap-2 text-sm">
+      <span>{card.title}</span>
+      {card.data?.priority === "high" && (
+        <span className="rounded-full bg-red-100 px-2 py-0.5 text-[11px] text-red-700">high</span>
+      )}
+    </div>
+  )}
+/>
+```
+
+Store your own fields in `card.data`:
+
+```ts
+{ id: "1", title: "Fix login", data: { priority: "high", assignee: "AL" } }
+```
+
+## Using `actions`
+
+`actions` lets your UI act on the card or column:
+
+```tsx
+renderCard={({ card, actions }) => (
+  <div>
+    <input defaultValue={card.title} onBlur={(e) => actions.update({ title: e.target.value })} />
+    <button onClick={actions.remove}>Remove</button>
+  </div>
+)}
+```
+
+| Context | Actions |
+|---|---|
+| Card | `update(patch)`, `remove()` |
+| Column header | `rename(title)`, `remove()`, `addCard({ title, ... })` |
+
+## Drag state
+
+`renderCard` is called for the card in the list and for the floating copy that follows the pointer:
+
+- `isDragging`: this is the card being dragged (the one left in the list).
+- `isOverlay`: this is the floating copy.
+
+```tsx
+renderCard={({ card, isOverlay }) => (
+  <div className={isOverlay ? "rotate-2 shadow-xl" : ""}>{card.title}</div>
+)}
+```
+
+## Custom column header
+
+```tsx
+renderColumnHeader={({ column, actions }) => (
+  <div className="flex items-center justify-between">
+    <h3>{column.title} <small>({column.cards.length})</small></h3>
+    <button onClick={() => actions.addCard({ title: "New card" })}>+</button>
+  </div>
+)}
+```
+
+Since you replace the whole header, the built-in rename and delete buttons are not rendered: add your own with `actions.rename` and `actions.remove`.
+
+## Empty column and add-card form
+
+```tsx
+renderEmptyColumn={(column) => <p>Drop a card into “{column.title}”</p>}
+
+renderAddCard={({ column, addCard }) => (
+  <form
+    onSubmit={(e) => {
+      e.preventDefault();
+      const title = new FormData(e.currentTarget).get("title") as string;
+      if (title) addCard({ title });
+      e.currentTarget.reset();
+    }}
+  >
+    <input name="title" placeholder={`Add to ${column.title}`} />
+  </form>
+)}
+```
+
+`renderAddCard` is shown only when `allowAddCard` is enabled.
+
+## Tips
+
+- Keep render functions cheap: they run for every card on every change.
+- Use render props for structure and [`classNames`](/en/react/styling/) for the container.

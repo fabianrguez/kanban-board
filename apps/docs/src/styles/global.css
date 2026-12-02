@@ -1,0 +1,120 @@
+/* Tailwind sin preflight para no romper los estilos de Starlight */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "@fontsource-variable/jetbrains-mono";
+@import "@fontsource-variable/ibm-plex-sans";
+@source "../../../../packages/kanban/src";
+@source "../../../../packages/vanilla/src";
+@source "./";
+
+/* `dark:` sigue el tema de Starlight (html[data-theme="dark"]) en vez de prefers-color-scheme */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  --sl-font: "IBM Plex Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --sl-font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --ec-codeFontFml: var(--sl-font-mono);
+  /* Más ancho para el contenido central (por defecto 45rem) */
+  --sl-content-width: 64rem;
+  --sl-sidebar-width: 17rem;
+}
+
+/* La primera columna de las tablas (paquetes, props…) no se parte en varias líneas */
+.sl-markdown-content table th:first-child,
+.sl-markdown-content table td:first-child {
+  white-space: nowrap;
+  padding-inline-end: 2rem;
+}
+
+/* ---- Tema moderno: acento índigo, superficies suaves, bordes finos ---- */
+:root {
+  --sl-color-accent-low: #e0e7ff;
+  --sl-color-accent: #4f46e5;
+  --sl-color-accent-high: #3730a3;
+  --sl-color-bg: #ffffff;
+  --sl-color-bg-nav: rgb(255 255 255 / 0.8);
+  --sl-color-bg-sidebar: #fafafa;
+  --sl-color-hairline-light: #eef0f4;
+  --sl-color-hairline: #e5e7eb;
+  --kb-radius: 0.75rem;
+}
+:root[data-theme="dark"] {
+  --sl-color-accent-low: #1e1b4b;
+  --sl-color-accent: #818cf8;
+  --sl-color-accent-high: #c7d2fe;
+  --sl-color-bg: #0b0d12;
+  --sl-color-bg-nav: rgb(11 13 18 / 0.8);
+  --sl-color-bg-sidebar: #0e1117;
+  --sl-color-hairline-light: #1a1f2b;
+  --sl-color-hairline: #232a38;
+}
+
+body { letter-spacing: 0; }
+
+/* Cabecera translúcida con desenfoque */
+header.header {
+  backdrop-filter: saturate(180%) blur(14px);
+  -webkit-backdrop-filter: saturate(180%) blur(14px);
+  border-bottom: 1px solid var(--sl-color-hairline);
+}
+.site-title { font-weight: 700; letter-spacing: -0.02em; }
+
+/* Títulos */
+.sl-markdown-content h1, .content-panel h1, h1#_top {
+  font-weight: 800; letter-spacing: -0.035em; line-height: 1.1;
+}
+.sl-markdown-content h2 { font-weight: 700; letter-spacing: -0.02em; }
+
+/* Sidebar */
+.sidebar-pane { border-inline-end: 1px solid var(--sl-color-hairline); }
+.sidebar-content a { border-radius: 0.5rem; transition: background 0.15s, color 0.15s; }
+.sidebar-content a:hover:not([aria-current="page"]) { background: var(--sl-color-gray-6); }
+.sidebar-content a[aria-current="page"] {
+  background: var(--sl-color-accent-low);
+  color: var(--sl-color-accent-high);
+  font-weight: 600;
+}
+
+/* Selector de framework más sutil */
+.fw-picker button { transition: background 0.15s, border-color 0.15s; border-radius: var(--kb-radius); }
+
+/* Bloques de código, tablas y tarjetas con esquinas redondeadas */
+.expressive-code .frame { border-radius: var(--kb-radius); overflow: hidden; }
+.sl-markdown-content table {
+  display: table; width: 100%; border-collapse: separate; border-spacing: 0;
+  border: 1px solid var(--sl-color-hairline); border-radius: var(--kb-radius); overflow: hidden;
+}
+.sl-markdown-content table th {
+  background: var(--sl-color-gray-6); font-size: var(--sl-text-xs);
+  text-transform: uppercase; letter-spacing: 0.04em; color: var(--sl-color-gray-2);
+}
+.sl-markdown-content table th, .sl-markdown-content table td { border-bottom: 1px solid var(--sl-color-hairline); padding: 0.7rem 1rem; }
+.sl-markdown-content table tr:last-child td { border-bottom: 0; }
+.sl-markdown-content :not(pre) > code { border-radius: 0.375rem; font-size: 0.85em; }
+
+/* Tarjetas de enlace y pestañas */
+.sl-link-card {
+  border-radius: var(--kb-radius); border-color: var(--sl-color-hairline);
+  transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+}
+.sl-link-card:hover {
+  transform: translateY(-2px); border-color: var(--sl-color-accent);
+  box-shadow: 0 8px 24px -12px rgb(79 70 229 / 0.35);
+}
+starlight-tabs [role="tab"][aria-selected="true"] { border-color: var(--sl-color-accent); }
+
+/* Ejemplos en vivo */
+.sl-markdown-content .kb-example, .sl-markdown-content > div[class*="rounded"] { border-radius: var(--kb-radius); }
+
+/* Botón de búsqueda */
+site-search button { border-radius: 0.6rem; }
+
+/* Sin separador huérfano en la cabecera (los selectores viven en el sidebar) */
+.right-group, .right-group .sl-flex { display: none; }
+@media (min-width: 50rem) { .right-group { display: none; } }
+
+/* Bloques de código planos con borde fino */
+.expressive-code .frame { box-shadow: none; border: 1px solid var(--sl-color-hairline); }
+.pagination-links a { border-radius: var(--kb-radius); box-shadow: none; border-color: var(--sl-color-hairline); transition: border-color 0.15s; }
+.pagination-links a:hover { border-color: var(--sl-color-accent); }

@@ -1,0 +1,96 @@
+---
+title: Almacenamiento
+description: Persiste el tablero donde quieras con un adaptador de storage. Los adaptadores listos y los hooks de React viven en @fabianrguez/kanban-storage.
+---
+
+El tablero no persiste nada por defecto. Para guardarlo, pasa un **adaptador de storage** con la opción `storage`: tú decides dónde vive y la librería solo llama a dos funciones.
+
+```ts
+interface StorageAdapter {
+  load(): Board | null | Promise<Board | null>;
+  save(board: Board): void | Promise<void>;
+}
+```
+
+- `load` se ejecuta una vez al montar. Devuelve `null` (o un tablero inválido) si no hay nada guardado: se usará `defaultBoard`.
+- `save` se ejecuta tras cada cambio hecho desde la interfaz.
+- Ambas pueden ser **síncronas o asíncronas**.
+
+Funciona igual en React, vanilla y `createKanbanStore`.
+
+## `@fabianrguez/kanban-storage`
+
+Un paquete aparte con adaptadores listos. No tiene más dependencias que `@fabianrguez/kanban-core`.
+
+```bash
+npm install @fabianrguez/kanban-storage
+```
+
+| Adaptador | Hook (React) | Guarda en |
+|---|---|---|
+| `createLocalStorage(key)` | `useLocalStorage(key)` | `localStorage` |
+| `createSessionStorage(key)` | `useSessionStorage(key)` | `sessionStorage` |
+| `createIndexedDBStorage({ dbName?, storeName?, key? })` | `useIndexedDBStorage(options)` | IndexedDB |
+
+### En React: hooks
+
+Los hooks (de `@fabianrguez/kanban-storage/react`) devuelven un adaptador con **identidad estable** entre renders, que es lo que necesita `storage`:
+
+```tsx
+import { KanbanBoard } from "@fabianrguez/kanban-react";
+import { useLocalStorage } from "@fabianrguez/kanban-storage/react";
+
+function App() {
+  const storage = useLocalStorage("my-board");
+  return <KanbanBoard defaultBoard={board} storage={storage} allowAddCard />;
+}
+```
+
+```tsx
+// IndexedDB: asíncrono, admite tableros más grandes
+const storage = useIndexedDBStorage({ dbName: "my-app", key: "board-1" });
+```
+
+### Fuera de React: factorías
+
+```ts
+import { createKanban } from "@fabianrguez/kanban-vanilla";
+import { createSessionStorage } from "@fabianrguez/kanban-storage";
+
+createKanban(el, { defaultBoard, storage: createSessionStorage("my-board") });
+```
+
+Si usas las factorías dentro de un componente de React, crea el adaptador **fuera** del componente o memoízalo: un objeto nuevo en cada render se trata como otro storage y se vuelve a cargar.
+
+## Tu propio adaptador: API REST
+
+```tsx
+const api: StorageAdapter = {
+  load: () => fetch("/api/board").then((r) => (r.ok ? r.json() : null)),
+  save: (board) =>
+    fetch("/api/board", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(board),
+    }).then(() => {}),
+};
+
+<KanbanBoard defaultBoard={emptyBoard} storage={api} onStorageError={(e) => toast.error("No se pudo guardar")} />
+```
+
+Cualquier otro backend (Supabase, Firebase, un fichero, `electron-store`…) son las mismas dos funciones.
+
+## Comportamiento con storage asíncrono
+
+- El tablero arranca con `defaultBoard` y se reemplaza cuando `load` termina. Muestra tu propio esqueleto si el parpadeo importa.
+- Si el usuario cambia el tablero **antes** de que termine la carga, gana su cambio y el tablero cargado se descarta.
+- El tablero cargado **no** se vuelve a guardar ni dispara eventos de tarjeta o columna (en vanilla/core sí se dispara `onChange`).
+- Los guardados son «lanzar y olvidar»: no se encolan, así que con un servidor lento gana la última petición que llegue. Haz debounce o serializa dentro de tu adaptador si te importa.
+- Los errores nunca lanzan excepción: van a `onStorageError(error)` (por defecto `console.error`).
+- En el store del core, `await store.ready` espera a la carga inicial.
+
+## Notas
+
+- En React el storage aplica solo al [modo no controlado](/es/react/quick-start/). En [modo controlado](/es/react/controlled/) la persistencia la haces tú en tu `onChange`.
+- Valida en el servidor: `load` acepta cualquier `{ columns: [...] }`.
+- Antes existía la prop `storageKey`; sustitúyela por `storage={useLocalStorage(key)}` (o `createLocalStorage(key)`).

@@ -1,0 +1,132 @@
+---
+title: Modo controlado
+description: Mantén el estado del tablero en tu propio código (useState, un store o tu servidor) y deja que el componente lo pinte.
+---
+import { ControlledDemo } from "../../../../components/Examples";
+
+En **modo controlado** el estado es tuyo. Pasas el tablero con `board` y el componente te pide cambiarlo mediante `onChange`. Es la misma idea que un `<input value onChange>` controlado.
+
+Úsalo cuando el tablero deba compartirse con otras partes de tu interfaz, guardarse en un servidor, vivir en un store (Redux, Zustand…), validarse o modificarse desde fuera del componente.
+
+<ControlledDemo lang="es" client:load />
+
+Prueba a arrastrar tres tarjetas a **En curso**: el tercer movimiento lo rechaza tu propia regla. Los botones modifican el tablero desde fuera.
+
+## Uso básico
+
+```tsx
+import { useState } from "react";
+import { KanbanBoard, type Board } from "@fabianrguez/kanban-react";
+
+const initial: Board = {
+  columns: [
+    { id: "todo", title: "Por hacer", cards: [{ id: "1", title: "Tarea A" }] },
+    { id: "done", title: "Hecho", cards: [] },
+  ],
+};
+
+export function MyBoard() {
+  const [board, setBoard] = useState(initial);
+  return <KanbanBoard board={board} onChange={setBoard} />;
+}
+```
+
+## Cómo funciona
+
+1. El usuario arrastra una tarjeta, edita un título, añade una columna…
+2. El componente calcula el **siguiente tablero completo** y llama a `onChange(next)`.
+3. Tú decides qué hacer. Si lo guardas (`setBoard(next)`), el componente se pinta con él. Si lo ignoras, **no cambia nada**.
+
+El tablero se pinta solo a partir de la prop `board`, así que lo que pasas es siempre lo que se ve.
+
+:::note
+Pasar `board` activa el modo controlado. En ese modo `defaultBoard` y `storage` se ignoran: persistir es cosa tuya.
+:::
+
+## Guardar en un servidor
+
+`onChange` se llama en cada cambio, incluido cada arrastre completado. Guárdalo como prefieras:
+
+```tsx
+function MyBoard() {
+  const [board, setBoard] = useState<Board>(initial);
+
+  const handleChange = (next: Board) => {
+    setBoard(next); // actualización optimista
+    fetch("/api/board", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(next),
+    }).catch(() => setBoard(board)); // deshacer si falla
+  };
+
+  return <KanbanBoard board={board} onChange={handleChange} />;
+}
+```
+
+Con TanStack Query, llama a `queryClient.setQueryData(["board"], next)` en `onChange` y lanza una mutación. Usa `board={data}` (y no pintes nada hasta que cargue).
+
+## Usar un store externo
+
+```tsx
+// Zustand
+const board = useBoardStore((s) => s.board);
+const setBoard = useBoardStore((s) => s.setBoard);
+
+<KanbanBoard board={board} onChange={setBoard} />
+```
+
+## Modificar el tablero desde fuera
+
+`boardUtils` exporta **funciones puras**: reciben un tablero y devuelven uno nuevo, sin mutar el original.
+
+| Función | Descripción |
+|---|---|
+| `moveCard(board, cardId, toColumnId, toIndex)` | Mueve o reordena una tarjeta. |
+| `moveColumn(board, columnId, toIndex)` | Reordena una columna. |
+| `addCard(board, columnId, { title, ... })` | Añade una tarjeta (genera el `id` si falta). |
+| `updateCard(board, cardId, patch)` | Actualiza campos de una tarjeta. |
+| `removeCard(board, cardId)` | Elimina una tarjeta. |
+| `addColumn(board, { title, ... })` | Añade una columna. |
+| `updateColumn(board, columnId, patch)` | Renombra o modifica una columna. |
+| `removeColumn(board, columnId)` | Elimina una columna. |
+
+```tsx
+import { boardUtils } from "@fabianrguez/kanban-react";
+
+<button onClick={() => setBoard(boardUtils.addCard(board, "todo", { title: "Nueva tarea" }))}>
+  Añadir
+</button>
+```
+
+## Validar o rechazar cambios
+
+Como eres tú quien acepta `next`, puedes imponer reglas, por ejemplo un límite de trabajo en curso:
+
+```tsx
+const handleChange = (next: Board) => {
+  const doing = next.columns.find((c) => c.id === "doing");
+  if (doing && doing.cards.length > 3) {
+    toast("Máximo 3 tarjetas en curso");
+    return; // rechazado: la tarjeta vuelve a donde estaba
+  }
+  setBoard(next);
+};
+```
+
+## `onChange` frente a eventos
+
+| | `onChange(board)` | `onCardMove`, `onCardAdd`… |
+|---|---|---|
+| Recibe | El tablero siguiente completo | Qué ha pasado (tarjeta, columnas, índice) |
+| Úsalo para | Mantener el estado / guardar | Reaccionar: analíticas, notificaciones, llamadas a la API por acción |
+
+Puedes usar ambos. Los eventos también se disparan en modo controlado, y lo hacen en cada acción del usuario aunque luego rechaces el cambio en `onChange`; usa `onChange` como fuente de verdad.
+
+## A tener en cuenta
+
+- **No mutes nunca** `board`; pasa siempre un objeto nuevo (`boardUtils` ya lo hace).
+- Los `id` de tarjetas y columnas deben ser **únicos y estables**: son la identidad que se usa al arrastrar.
+- No mezcles `board` y `defaultBoard`: elige un modo y mantenlo durante la vida del componente.
+- Evita trabajo pesado dentro de `onChange`; se ejecuta en cada cambio.
+- Si actualizas `board` de forma asíncrona (tras la respuesta del servidor), el tablero muestra el estado anterior hasta entonces.

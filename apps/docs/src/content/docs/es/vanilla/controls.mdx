@@ -1,0 +1,53 @@
+---
+title: Controles y eventos
+description: Activa añadir, editar y borrar, desactiva el arrastre y escucha cada acción en vanilla JS.
+---
+import VanillaExample from "../../../../components/VanillaExample.astro";
+
+Como en React, el tablero **solo arrastra por defecto**. Activa cada capacidad con una bandera y escucha lo que hace el usuario con eventos. Pruébalo y mira el registro:
+
+<VanillaExample lang="es" preset="events" />
+
+## Banderas
+
+| Opción | Activa |
+|---|---|
+| `allowAddCard` | “+ Añadir tarjeta” al final de cada columna. |
+| `allowAddColumn` | “+ Añadir columna” tras la última columna. |
+| `allowEdit` | Renombrar columnas y editar tarjetas. |
+| `allowRemove` | Borrar tarjetas y columnas. |
+| `disableDrag` | Desactiva el arrastre. |
+
+Todas valen `false` por defecto. Puedes cambiarlas después sin recrear el tablero:
+
+```ts
+const kanban = createKanban(el, { defaultBoard, allowEdit: true });
+
+// Pasar a solo lectura
+kanban.update({ allowEdit: false, disableDrag: true });
+```
+
+## Eventos
+
+| Opción | Payload |
+|---|---|
+| `onChange` | `(board)` tras cualquier cambio |
+| `onCardMove` | `{ card, fromColumnId, toColumnId, toIndex }` |
+| `onColumnMove` | `{ column, fromIndex, toIndex }` |
+| `onCardAdd` / `onCardEdit` / `onCardRemove` | `(card, columnId)` |
+| `onColumnAdd` / `onColumnEdit` / `onColumnRemove` | `(column)` |
+
+```ts
+createKanban(el, {
+  defaultBoard,
+  allowAddCard: true,
+  onCardAdd: (card, columnId) => api.createCard({ ...card, columnId }),
+  onCardMove: ({ card, toColumnId }) => api.moveCard(card.id, toColumnId),
+});
+```
+
+La semántica es la descrita en la página de [eventos](/es/react/events/) de React: `onChange` es el estado, el resto son intención; se disparan por acciones del usuario, no por `setBoard`.
+
+:::note
+Las banderas solo controlan lo que ofrece la interfaz. Valida los permisos también en tu servidor.
+:::

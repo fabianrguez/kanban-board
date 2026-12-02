@@ -1,0 +1,77 @@
+---
+title: Uso básico
+description: Pinta tu primer tablero con React en pocas líneas y conoce el modelo de datos.
+---
+import { Basic } from "../../../../components/Examples";
+
+`<KanbanBoard />` pinta columnas de tarjetas que se pueden arrastrar entre columnas y reordenar. En su forma más simple (**modo no controlado**) guarda el estado por sí mismo: solo le das un tablero inicial.
+
+<Basic lang="es" client:load />
+
+## Ejemplo mínimo
+
+```tsx
+import { KanbanBoard, type Board } from "@fabianrguez/kanban-react";
+
+const initial: Board = {
+  columns: [
+    { id: "todo", title: "Por hacer", cards: [{ id: "1", title: "Tarea A" }, { id: "2", title: "Tarea B" }] },
+    { id: "doing", title: "En curso", cards: [{ id: "3", title: "Tarea C" }] },
+    { id: "done", title: "Hecho", cards: [] },
+  ],
+};
+
+export function App() {
+  return <KanbanBoard defaultBoard={initial} />;
+}
+```
+
+Recuerda [instalar el paquete y añadirlo a Tailwind](/es/installation/); si no, las clases no se generarán.
+
+## El modelo de datos
+
+Un tablero es JSON plano y serializable, así que puedes guardarlo donde quieras.
+
+| Tipo | Campos |
+|---|---|
+| `Board` | `columns: Column[]` |
+| `Column` | `id: string`, `title: string`, `cards: Card[]` |
+| `Card` | `id: string`, `title: string`, `description?: string`, `data?: Record<string, unknown>` |
+
+- **`id`** debe ser único y estable: identifica el elemento durante el arrastre.
+- **`data`** es un cajón libre para tus campos (prioridad, responsable, fecha…). La tarjeta por defecto lo ignora, pero [`renderCard`](/es/react/render-props/) lo recibe.
+
+## Persistir
+
+Por defecto no se guarda nada. Pasa un adaptador `storage` y el tablero se restaura en la siguiente visita y se guarda tras cada cambio. `@fabianrguez/kanban-storage` incluye adaptadores y hooks para localStorage, sessionStorage e IndexedDB:
+
+```tsx
+import { useLocalStorage } from "@fabianrguez/kanban-storage/react";
+
+const storage = useLocalStorage("mi-tablero");
+<KanbanBoard defaultBoard={initial} storage={storage} />
+```
+
+`defaultBoard` solo se usa si aún no hay nada guardado. También puedes escribir tu propio adaptador (una API REST, por ejemplo): mira [Almacenamiento](/es/guides/storage/).
+
+## Reaccionar a los cambios
+
+`onChange` recibe el tablero completo tras cada cambio, la forma más fácil de guardarlo en otro sitio:
+
+```tsx
+<KanbanBoard defaultBoard={initial} onChange={(board) => api.saveBoard(board)} />
+```
+
+Para ser dueño del estado, mira el [modo controlado](/es/react/controlled/). Para reaccionar a acciones concretas (una tarjeta movida, una columna borrada), mira los [eventos](/es/react/events/).
+
+## Maquetación y tamaño
+
+- El tablero es un contenedor flex horizontal con `overflow-x: auto`: con muchas columnas hace scroll lateral.
+- Cada columna mide `w-72` (18rem). Cámbialo con [`classNames.column`](/es/react/styling/).
+- El tablero no tiene altura fija; dale una a su contenedor si quieres que las columnas ocupen la pantalla.
+
+## Siguientes pasos
+
+- [Controles opcionales](/es/react/controls/): añadir, editar y borrar.
+- [Eventos](/es/react/events/) y [render props](/es/react/render-props/).
+- [Estilos](/es/react/styling/) y [ejemplos personalizados](/es/react/examples/).

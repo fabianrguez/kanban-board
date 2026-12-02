@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "target": "ES2020", "module": "ESNext", "moduleResolution": "bundler", "jsx": "react-jsx",
+    "strict": true, "skipLibCheck": true, "noEmit": true, "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "paths": { "@fabianrguez/kanban-core": ["../../packages/core/src/index.ts"], "@fabianrguez/kanban-react": ["../../packages/kanban/src/index.ts"], "@fabianrguez/kanban-storage": ["../../packages/storage/src/index.ts"] }
+  },
+  "include": ["src"]
+}

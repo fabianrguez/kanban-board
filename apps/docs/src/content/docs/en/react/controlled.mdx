@@ -1,0 +1,132 @@
+---
+title: Controlled mode
+description: Keep the board state in your own code (useState, a store or your server) and let the component render it.
+---
+import { ControlledDemo } from "../../../../components/Examples";
+
+In **controlled mode** you own the state. You pass the board with `board` and the component asks you to change it through `onChange`. It is the same idea as a controlled `<input value onChange>`.
+
+Use it when the board must be shared with other parts of your UI, saved to a server, kept in a store (Redux, Zustand…), validated, or modified from outside the component.
+
+<ControlledDemo lang="en" client:load />
+
+Try dragging three cards into **In progress**: the third move is rejected by your own rule. The buttons modify the board from outside.
+
+## Basic usage
+
+```tsx
+import { useState } from "react";
+import { KanbanBoard, type Board } from "@fabianrguez/kanban-react";
+
+const initial: Board = {
+  columns: [
+    { id: "todo", title: "To do", cards: [{ id: "1", title: "Task A" }] },
+    { id: "done", title: "Done", cards: [] },
+  ],
+};
+
+export function MyBoard() {
+  const [board, setBoard] = useState(initial);
+  return <KanbanBoard board={board} onChange={setBoard} />;
+}
+```
+
+## How it works
+
+1. The user drags a card, edits a title, adds a column…
+2. The component computes the **complete next board** and calls `onChange(next)`.
+3. You decide what to do. If you store it (`setBoard(next)`), the component re-renders with it. If you ignore it, **nothing changes**.
+
+The board is rendered only from the `board` prop, so what you pass is always what is shown.
+
+:::note
+Passing `board` switches the component to controlled mode. In that mode `defaultBoard` and `storage` are ignored: persisting is your job.
+:::
+
+## Save to a server
+
+`onChange` fires on every change, including each completed drag. Save it however you like:
+
+```tsx
+function MyBoard() {
+  const [board, setBoard] = useState<Board>(initial);
+
+  const handleChange = (next: Board) => {
+    setBoard(next); // optimistic update
+    fetch("/api/board", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(next),
+    }).catch(() => setBoard(board)); // roll back on error
+  };
+
+  return <KanbanBoard board={board} onChange={handleChange} />;
+}
+```
+
+With TanStack Query, call `queryClient.setQueryData(["board"], next)` in `onChange` and fire a mutation. Use `board={data}` (and render nothing until it loads).
+
+## Use an external store
+
+```tsx
+// Zustand
+const board = useBoardStore((s) => s.board);
+const setBoard = useBoardStore((s) => s.setBoard);
+
+<KanbanBoard board={board} onChange={setBoard} />
+```
+
+## Modify the board from outside
+
+`boardUtils` exports **pure functions**: they receive a board and return a new one, never mutating the original.
+
+| Function | Description |
+|---|---|
+| `moveCard(board, cardId, toColumnId, toIndex)` | Moves or reorders a card. |
+| `moveColumn(board, columnId, toIndex)` | Reorders a column. |
+| `addCard(board, columnId, { title, ... })` | Adds a card (generates the `id` if missing). |
+| `updateCard(board, cardId, patch)` | Updates fields of a card. |
+| `removeCard(board, cardId)` | Removes a card. |
+| `addColumn(board, { title, ... })` | Adds a column. |
+| `updateColumn(board, columnId, patch)` | Renames or patches a column. |
+| `removeColumn(board, columnId)` | Removes a column. |
+
+```tsx
+import { boardUtils } from "@fabianrguez/kanban-react";
+
+<button onClick={() => setBoard(boardUtils.addCard(board, "todo", { title: "New task" }))}>
+  Add
+</button>
+```
+
+## Validate or reject changes
+
+Since you decide whether to accept `next`, you can enforce rules, such as a work-in-progress limit:
+
+```tsx
+const handleChange = (next: Board) => {
+  const doing = next.columns.find((c) => c.id === "doing");
+  if (doing && doing.cards.length > 3) {
+    toast("Maximum 3 cards in progress");
+    return; // rejected: the card goes back to where it was
+  }
+  setBoard(next);
+};
+```
+
+## `onChange` vs. events
+
+| | `onChange(board)` | `onCardMove`, `onCardAdd`… |
+|---|---|---|
+| Receives | The whole next board | What happened (card, columns, index) |
+| Use it for | Keeping state in sync / saving | Reacting: analytics, notifications, API calls per action |
+
+You can use both. The events also fire in controlled mode, and they fire for every user action even if you then reject the change in `onChange`; use `onChange` as the source of truth.
+
+## Things to keep in mind
+
+- **Never mutate** `board`; always pass a new object (`boardUtils` already does).
+- Card and column `id`s must be **unique and stable**: they are the identity used for dragging.
+- Don't mix `board` and `defaultBoard`: choose one mode and keep it for the lifetime of the component.
+- Avoid heavy work inside `onChange`; it runs on every change.
+- If you update `board` asynchronously (after a server response), the board shows the previous state until then.

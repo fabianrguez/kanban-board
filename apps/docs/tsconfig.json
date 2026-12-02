@@ -1,0 +1,8 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "compilerOptions": {
+    "jsx": "react-jsx", "jsxImportSource": "react",
+    "paths": { "@fabianrguez/kanban-vanilla": ["../../packages/vanilla/src/index.ts"], "@fabianrguez/kanban-core": ["../../packages/core/src/index.ts"], "@fabianrguez/kanban-react": ["../../packages/kanban/src/index.ts"] }
+  },
+  "include": [".astro/types.d.ts", "src"]
+}

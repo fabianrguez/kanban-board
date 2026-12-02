@@ -1,0 +1,81 @@
+---
+title: Basic usage
+description: Use the Kanban board without any framework. Install, mount, persist and clean up.
+---
+import VanillaExample from "../../../../components/VanillaExample.astro";
+
+`@fabianrguez/kanban-vanilla` is the framework-free version of the board. It uses `@dnd-kit/dom` for drag and drop and the same [`@fabianrguez/kanban-core`](/en/architecture/) state as the React version, so data model, events, labels and slots are shared.
+
+<VanillaExample lang="en" preset="controls" />
+
+## Install
+
+```bash
+npm install @fabianrguez/kanban-vanilla
+```
+
+Tell Tailwind v4 to scan it, as with the React version:
+
+```css
+@import "tailwindcss";
+@source "../node_modules/@fabianrguez/kanban-vanilla/dist";
+```
+
+## Mount a board
+
+Give `createKanban` an element and options. It returns a controller.
+
+```html
+<div id="board"></div>
+```
+
+```ts
+import { createKanban } from "@fabianrguez/kanban-vanilla";
+import { createLocalStorage } from "@fabianrguez/kanban-storage";
+
+const kanban = createKanban(document.getElementById("board")!, {
+  defaultBoard: {
+    columns: [
+      { id: "todo", title: "To do", cards: [{ id: "1", title: "Task A" }] },
+      { id: "done", title: "Done", cards: [] },
+    ],
+  },
+  storage: createLocalStorage("my-board"),
+  allowAddCard: true,
+  onCardMove: (e) => console.log(e),
+});
+```
+
+| Controller method | Description |
+|---|---|
+| `getBoard()` | Returns the current board. |
+| `setBoard(board)` | Replaces the board and re-renders. |
+| `update(options)` | Changes labels, classNames, flags and render functions. |
+| `destroy()` | Removes the board and its listeners. |
+
+## Persist
+
+Pass a `storage` adapter to save after each change and restore on load (`defaultBoard` is used only if nothing is stored). `@fabianrguez/kanban-storage` has ready-made ones for localStorage, sessionStorage and IndexedDB; see [Storage](/en/guides/storage/). For a simple callback, use `onChange`:
+
+```ts
+createKanban(el, { defaultBoard, onChange: (board) => api.save(board) });
+```
+
+## Clean up
+
+Always call `destroy()` when the element goes away (route change, component unmount):
+
+```ts
+window.addEventListener("pagehide", () => kanban.destroy());
+```
+
+## Differences with React
+
+- Same events, `classNames`, `labels` and `allow*` / `disableDrag` flags.
+- Render functions return a DOM `Node` or a `string` (inserted as **text**, never HTML). See [Rendering](/en/vanilla/render/).
+- There is no controlled mode: see [State](/en/vanilla/state/).
+- `renderAddCard` is not available.
+
+## Next steps
+
+[Controls and events](/en/vanilla/controls/) · [Rendering](/en/vanilla/render/) · [Styling](/en/vanilla/styling/) · [State](/en/vanilla/state/) · [Reference](/en/vanilla/reference/)

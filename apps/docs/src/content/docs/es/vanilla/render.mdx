@@ -1,0 +1,76 @@
+---
+title: Renderizado
+description: Sustituye tarjetas, cabeceras de columna y columnas vacías con tus propios nodos DOM.
+---
+import VanillaExample from "../../../../components/VanillaExample.astro";
+
+Las funciones de render te dejan decidir el aspecto de tarjetas y cabeceras. Devuelven un **`Node` del DOM** o un **`string`**.
+
+<VanillaExample lang="es" preset="render" />
+
+## Funciones disponibles
+
+| Opción | Sustituye | Contexto |
+|---|---|---|
+| `renderCard` | Contenido de la tarjeta | `{ card, column, actions, classNames }` |
+| `renderColumnHeader` | Cabecera de columna | `{ column, actions, classNames }` |
+| `renderEmptyColumn` | Texto “Sin tarjetas” | la `column` |
+
+`renderAddCard` no existe en el adaptador vanilla.
+
+## Tarjeta personalizada
+
+```ts
+createKanban(el, {
+  defaultBoard,
+  renderCard: ({ card }) => {
+    const row = document.createElement("div");
+    row.className = "flex items-center justify-between text-sm";
+
+    const title = document.createElement("span");
+    title.textContent = card.title;
+    row.append(title);
+
+    if (card.data?.priority === "high") {
+      const badge = document.createElement("span");
+      badge.className = "rounded-full bg-red-100 px-2 text-[11px] text-red-700";
+      badge.textContent = "alta";
+      row.append(badge);
+    }
+    return row;
+  },
+});
+```
+
+## Los strings son texto, no HTML
+
+Si devuelves un string se inserta con `textContent`. Es deliberado: los títulos de las tarjetas suelen venir de usuarios y así se evita XSS.
+
+```ts
+renderColumnHeader: ({ column }) => `${column.title} (${column.cards.length})`,
+renderEmptyColumn: () => "Suelta aquí",
+```
+
+Para generar marcado, construye los elementos tú mismo (`document.createElement`) o un `<template>`; sanea cualquier HTML en el que confíes.
+
+## Acciones
+
+```ts
+renderCard: ({ card, actions }) => {
+  const btn = document.createElement("button");
+  btn.textContent = `Eliminar ${card.title}`;
+  btn.addEventListener("click", () => actions.remove());
+  return btn;
+}
+```
+
+| Contexto | Acciones |
+|---|---|
+| Tarjeta | `update(patch)`, `remove()` |
+| Cabecera de columna | `rename(title)`, `remove()`, `addCard({ title })` |
+
+## Cuándo se ejecutan
+
+Las funciones de render se ejecutan de nuevo tras cada cambio del tablero y tras `update()`. Crea nodos nuevos cada vez; no devuelvas un nodo cacheado, porque un nodo del DOM solo puede estar en un sitio.
+
+Como sustituyes toda la cabecera, los botones integrados de renombrar y borrar no se pintan: añade los tuyos con `actions`.

@@ -1,0 +1,67 @@
+---
+title: Referencia de la API
+description: createKanban, su controlador y todas las opciones del adaptador vanilla.
+---
+
+## `createKanban(root, options)`
+
+Monta el tablero en `root: HTMLElement` y devuelve un `KanbanInstance`.
+
+| Método | Descripción |
+|---|---|
+| `getBoard()` | Devuelve el tablero actual. |
+| `setBoard(board)` | Reemplaza el tablero y vuelve a pintar. |
+| `update(options)` | Actualiza textos, classNames, banderas y funciones de render, y vuelve a pintar. |
+| `destroy()` | Desmonta el tablero y elimina los listeners. |
+
+## Opciones
+
+### Estado y eventos
+
+| Opción | Tipo | Descripción |
+|---|---|---|
+| `defaultBoard` | `Board` | Estado inicial. |
+| `storage` | `StorageAdapter` | Dónde persistir el tablero, síncrono o asíncrono. Ver [almacenamiento](/es/guides/storage/). |
+| `onStorageError` | `(error) => void` | Errores de carga/guardado. |
+| `onChange` | `(board) => void` | Tras cada cambio. |
+| `onCardMove` | `(e: CardMoveEvent) => void` | Ver [eventos](/es/vanilla/controls/). |
+| `onColumnMove` | `(e: ColumnMoveEvent) => void` | |
+| `onCardAdd` / `onCardEdit` / `onCardRemove` | `(card, columnId) => void` | |
+| `onColumnAdd` / `onColumnEdit` / `onColumnRemove` | `(column) => void` | |
+
+### Renderizado
+
+| Opción | Tipo |
+|---|---|
+| `renderCard` | `({ card, column, actions, classNames }) => Node \| string` |
+| `renderColumnHeader` | `({ column, actions, classNames }) => Node \| string` |
+| `renderEmptyColumn` | `(column) => Node \| string` |
+
+Los strings se insertan como texto. Ver [Renderizado](/es/vanilla/render/).
+
+### Estilos y textos
+
+| Opción | Tipo | Descripción |
+|---|---|---|
+| `className` | `string` | Clases de la raíz. |
+| `classNames` | `Partial<Record<ClassSlot, string>>` | Clases por slot. |
+| `labels` | `Partial<Labels>` | Textos de la interfaz; ver [traducir](/es/guides/i18n/). |
+
+### Controles
+
+| Opción | Tipo | Defecto |
+|---|---|---|
+| `allowAddCard` / `allowAddColumn` | `boolean` | `false` |
+| `allowEdit` / `allowRemove` | `boolean` | `false` |
+| `disableDrag` | `boolean` | `false` |
+
+## Acciones
+
+```ts
+interface CardActions { update(patch: Partial<Card>): void; remove(): void }
+interface ColumnActions { rename(title: string): void; remove(): void; addCard(input: { title: string; description?: string; data?: Record<string, unknown> }): void }
+```
+
+## Exportaciones
+
+`createKanban`, `boardUtils`, `defaultLabels`, `createKanbanStore`, y los tipos `KanbanOptions`, `KanbanInstance`, `CardActions`, `ColumnActions`, `Board`, `Card`, `Column`, `ClassNames`, `ClassSlot`, `Labels`, `CardMoveEvent`, `ColumnMoveEvent`.

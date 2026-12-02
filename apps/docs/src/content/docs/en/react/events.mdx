@@ -1,0 +1,46 @@
+---
+title: Events
+description: Every callback the board fires, with its payload, and when each one runs.
+---
+import { EventsDemo } from "../../../../components/Examples";
+
+Events tell you **what happened**; they never block it. Use them to call your API, track analytics or sync other UI. Try the board below: every action appears in the log.
+
+<EventsDemo lang="en" client:load />
+
+## Reference
+
+| Event | Payload | Fires when |
+|---|---|---|
+| `onChange` | `(board: Board)` | After **any** change, with the full next board. |
+| `onCardMove` | `{ card, fromColumnId, toColumnId, toIndex }` | A card is dropped in a new position. |
+| `onColumnMove` | `{ column, fromIndex, toIndex }` | A column is reordered. |
+| `onCardAdd` | `(card, columnId)` | A card is created. |
+| `onCardEdit` | `(card, columnId)` | A card is edited. |
+| `onCardRemove` | `(card, columnId)` | A card is deleted. |
+| `onColumnAdd` | `(column)` | A column is created. |
+| `onColumnEdit` | `(column)` | A column is renamed. |
+| `onColumnRemove` | `(column)` | A column is deleted. |
+
+## `onChange` vs specific events
+
+- `onChange` is the **state**: the whole board, ideal to persist it.
+- The other events are **intent**: what the user did, ideal to send fine-grained requests (`PATCH /cards/:id`).
+
+You can use both at once.
+
+```tsx
+<KanbanBoard
+  defaultBoard={board}
+  allowAddCard
+  onChange={(board) => localCache.set(board)}
+  onCardMove={({ card, toColumnId }) => api.moveCard(card.id, toColumnId)}
+/>
+```
+
+## Details
+
+- Drag events fire **on drop**, not while moving.
+- Events fire only for user actions in the UI, not when you change the `board` prop yourself.
+- In [controlled mode](/en/react/controlled/) events fire even if you ignore or reject `onChange`.
+- Event payloads are the same in the [vanilla adapter](/en/vanilla/controls/).

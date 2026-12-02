@@ -1,0 +1,33 @@
+---
+title: Introducción
+description: "Tablero Kanban personalizable con arrastrar y soltar, estilado con Tailwind CSS v4. Núcleo agnóstico con adaptadores para React y Vanilla JS."
+---
+import { CardGrid, LinkCard } from "@astrojs/starlight/components";
+
+**`@fabianrguez/kanban-react`** es un componente de tablero Kanban para React: columnas con tarjetas que se arrastran entre sí para reflejar el estado de un flujo de trabajo (por hacer, en curso, hecho…).
+
+## Para qué sirve
+
+Está pensado para integrar un tablero de tareas en tu aplicación sin construirlo desde cero ni quedar atado a un diseño cerrado. Casos típicos: gestión de proyectos y tareas, pipelines de ventas o de selección, seguimiento de incidencias, planificación editorial.
+
+## Características
+
+- **Arrastrar y soltar** tarjetas entre columnas y reordenar columnas, con soporte de teclado (basado en `@dnd-kit`).
+- **Totalmente personalizable**: render props (`renderCard`, `renderColumnHeader`, …) y `classNames` por slot con Tailwind.
+- **Controlado o no controlado**, con persistencia opcional en `localStorage`.
+- **Crear, editar y eliminar** tarjetas y columnas (opt-in), con eventos para cada acción.
+- **Traducible**: los textos de la interfaz se cambian con la prop `labels`.
+- **TypeScript** de serie.
+
+## Cuándo no usarlo
+
+No incluye backend, usuarios ni sincronización: el componente gestiona la interfaz y el estado del tablero; tú decides dónde guardarlo (`onChange`).
+
+## Elige tu framework
+
+<CardGrid>
+  <LinkCard title="React" description="Componente `<KanbanBoard />` con dnd-kit." href="/es/react/quick-start/" />
+  <LinkCard title="Vanilla JS" description="`createKanban()` sin framework, con @dnd-kit/dom." href="/es/vanilla/quick-start/" />
+</CardGrid>
+
+Ambos comparten el mismo núcleo: lee la [arquitectura](/es/architecture/).

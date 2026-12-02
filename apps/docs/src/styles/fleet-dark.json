@@ -1,0 +1,33 @@
+{
+  "name": "fleet-dark",
+  "type": "dark",
+  "colors": {
+    "editor.background": "#181818",
+    "editor.foreground": "#d6d6dd",
+    "editor.selectionBackground": "#2c4a7a80",
+    "editor.lineHighlightBackground": "#ffffff10",
+    "editorLineNumber.foreground": "#5a5a5a",
+    "editorLineNumber.activeForeground": "#a5a5a5",
+    "editorGroupHeader.tabsBackground": "#141414",
+    "tab.activeBackground": "#181818",
+    "tab.activeForeground": "#d6d6dd",
+    "tab.border": "#2a2a2a",
+    "titleBar.border": "#2a2a2a",
+    "terminal.background": "#181818",
+    "terminal.foreground": "#d6d6dd"
+  },
+  "tokenColors": [
+    { "scope": ["comment", "punctuation.definition.comment"], "settings": { "foreground": "#6d6d6d", "fontStyle": "italic" } },
+    { "scope": ["keyword", "storage", "storage.type", "keyword.control", "keyword.operator.new", "keyword.operator.expression"], "settings": { "foreground": "#82d2ce" } },
+    { "scope": ["string", "string.quoted", "punctuation.definition.string"], "settings": { "foreground": "#e394dc" } },
+    { "scope": ["constant.numeric", "constant.language", "constant.character"], "settings": { "foreground": "#ebc88d" } },
+    { "scope": ["entity.name.function", "support.function", "meta.function-call entity.name.function"], "settings": { "foreground": "#efb080" } },
+    { "scope": ["entity.name.type", "entity.name.class", "support.type", "support.class", "entity.other.inherited-class"], "settings": { "foreground": "#87c3ff" } },
+    { "scope": ["entity.name.tag", "support.class.component"], "settings": { "foreground": "#87c3ff" } },
+    { "scope": ["entity.other.attribute-name", "variable.other.property", "support.type.property-name", "meta.object-literal.key"], "settings": { "foreground": "#aa9bf5" } },
+    { "scope": ["variable", "variable.parameter", "meta.definition.variable"], "settings": { "foreground": "#d6d6dd" } },
+    { "scope": ["keyword.operator", "punctuation", "meta.brace"], "settings": { "foreground": "#a8a8b0" } },
+    { "scope": ["support.constant", "constant.other", "variable.other.constant"], "settings": { "foreground": "#ebc88d" } },
+    { "scope": ["markup.heading", "entity.name.section"], "settings": { "foreground": "#87c3ff", "fontStyle": "bold" } }
+  ]
+}

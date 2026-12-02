@@ -1,0 +1,6 @@
+{
+  "packages/core": "0.1.0",
+  "packages/storage": "0.1.0",
+  "packages/kanban": "0.1.0",
+  "packages/vanilla": "0.1.0"
+}

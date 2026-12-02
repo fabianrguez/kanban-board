@@ -1,0 +1,25 @@
+---
+// Idiomas disponibles: deben coincidir con `locales` en astro.config.mjs.
+const locales = ["en", "es"];
+const fallback = "en";
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Kanban</title>
+    <meta http-equiv="refresh" content={`0; url=/${fallback}/`} />
+    <script is:inline define:vars={{ locales, fallback }}>
+      var saved = null;
+      try { saved = localStorage.getItem("kanban-docs-lang"); } catch (e) {}
+      var lang = saved && locales.indexOf(saved) >= 0 ? saved : null;
+      var prefs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];
+      for (var i = 0; !lang && i < prefs.length; i++) {
+        var code = String(prefs[i]).toLowerCase().split("-")[0];
+        if (locales.indexOf(code) >= 0) lang = code;
+      }
+      location.replace("/" + (lang || fallback) + "/");
+    </script>
+  </head>
+  <body></body>
+</html>

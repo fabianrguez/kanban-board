@@ -1,0 +1,114 @@
+---
+title: Render props
+description: Toma el control de cómo se pintan tarjetas, cabeceras, columnas vacías y el formulario de añadir.
+---
+import { RenderProps } from "../../../../components/Examples";
+
+El tablero gestiona el arrastre, el orden y el estado. **Tú decides el aspecto** con render props: funciones que reciben un contexto y devuelven nodos de React.
+
+<RenderProps lang="es" client:load />
+
+Pinta una cabecera personalizada (con contador), una tarjeta con una insignia de prioridad leída de `card.data` y un mensaje para las columnas vacías.
+
+## Render props disponibles
+
+| Prop | Sustituye | Contexto |
+|---|---|---|
+| `renderCard` | El contenido de una tarjeta | `card`, `column`, `isDragging`, `isOverlay`, `actions`, `classNames` |
+| `renderColumnHeader` | La cabecera de columna (título y botones) | `column`, `actions`, `classNames` |
+| `renderEmptyColumn` | El texto “Sin tarjetas” | la `column` |
+| `renderAddCard` | El formulario de añadir tarjeta | `column`, `addCard`, `classNames` |
+
+`renderCard` sustituye solo el **contenido**: la carcasa (borde, fondo, comportamiento de arrastre) la sigue poniendo el tablero y se estiliza con [`classNames.card`](/es/react/styling/).
+
+## Tarjeta personalizada
+
+```tsx
+<KanbanBoard
+  defaultBoard={board}
+  renderCard={({ card }) => (
+    <div className="flex items-center justify-between gap-2 text-sm">
+      <span>{card.title}</span>
+      {card.data?.priority === "high" && (
+        <span className="rounded-full bg-red-100 px-2 py-0.5 text-[11px] text-red-700">alta</span>
+      )}
+    </div>
+  )}
+/>
+```
+
+Guarda tus propios campos en `card.data`:
+
+```ts
+{ id: "1", title: "Arreglar login", data: { priority: "high", assignee: "AL" } }
+```
+
+## Usar `actions`
+
+`actions` permite que tu interfaz actúe sobre la tarjeta o la columna:
+
+```tsx
+renderCard={({ card, actions }) => (
+  <div>
+    <input defaultValue={card.title} onBlur={(e) => actions.update({ title: e.target.value })} />
+    <button onClick={actions.remove}>Eliminar</button>
+  </div>
+)}
+```
+
+| Contexto | Acciones |
+|---|---|
+| Tarjeta | `update(patch)`, `remove()` |
+| Cabecera de columna | `rename(title)`, `remove()`, `addCard({ title, ... })` |
+
+## Estado de arrastre
+
+`renderCard` se llama para la tarjeta de la lista y para la copia flotante que sigue al puntero:
+
+- `isDragging`: es la tarjeta que se está arrastrando (la que queda en la lista).
+- `isOverlay`: es la copia flotante.
+
+```tsx
+renderCard={({ card, isOverlay }) => (
+  <div className={isOverlay ? "rotate-2 shadow-xl" : ""}>{card.title}</div>
+)}
+```
+
+## Cabecera de columna personalizada
+
+```tsx
+renderColumnHeader={({ column, actions }) => (
+  <div className="flex items-center justify-between">
+    <h3>{column.title} <small>({column.cards.length})</small></h3>
+    <button onClick={() => actions.addCard({ title: "Nueva tarjeta" })}>+</button>
+  </div>
+)}
+```
+
+Como sustituyes toda la cabecera, los botones de renombrar y borrar no se pintan: añade los tuyos con `actions.rename` y `actions.remove`.
+
+## Columna vacía y formulario de añadir
+
+```tsx
+renderEmptyColumn={(column) => <p>Suelta una tarjeta en “{column.title}”</p>}
+
+renderAddCard={({ column, addCard }) => (
+  <form
+    onSubmit={(e) => {
+      e.preventDefault();
+      const title = new FormData(e.currentTarget).get("title") as string;
+      if (title) addCard({ title });
+      e.currentTarget.reset();
+    }}
+  >
+    <input name="title" placeholder={`Añadir a ${column.title}`} />
+  </form>
+)}
+```
+
+`renderAddCard` solo aparece si `allowAddCard` está activado.
+
+## Consejos
+
+- Mantén las funciones de render baratas: se ejecutan por cada tarjeta en cada cambio.
+- Usa render props para la estructura y [`classNames`](/es/react/styling/) para el contenedor.

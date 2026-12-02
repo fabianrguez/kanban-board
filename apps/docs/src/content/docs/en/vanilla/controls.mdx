@@ -1,0 +1,53 @@
+---
+title: Controls and events
+description: Enable add, edit and delete, disable dragging and listen to every action in vanilla JS.
+---
+import VanillaExample from "../../../../components/VanillaExample.astro";
+
+Like the React version, the board is **drag-only by default**. Opt in to each capability with a flag and listen to what the user does with events. Try it, then watch the log:
+
+<VanillaExample lang="en" preset="events" />
+
+## Flags
+
+| Option | Enables |
+|---|---|
+| `allowAddCard` | “+ Add card” at the end of each column. |
+| `allowAddColumn` | “+ Add column” after the last column. |
+| `allowEdit` | Rename columns and edit cards. |
+| `allowRemove` | Delete cards and columns. |
+| `disableDrag` | Turns dragging off. |
+
+All default to `false`. You can change them later without recreating the board:
+
+```ts
+const kanban = createKanban(el, { defaultBoard, allowEdit: true });
+
+// Switch to read-only
+kanban.update({ allowEdit: false, disableDrag: true });
+```
+
+## Events
+
+| Option | Payload |
+|---|---|
+| `onChange` | `(board)` after any change |
+| `onCardMove` | `{ card, fromColumnId, toColumnId, toIndex }` |
+| `onColumnMove` | `{ column, fromIndex, toIndex }` |
+| `onCardAdd` / `onCardEdit` / `onCardRemove` | `(card, columnId)` |
+| `onColumnAdd` / `onColumnEdit` / `onColumnRemove` | `(column)` |
+
+```ts
+createKanban(el, {
+  defaultBoard,
+  allowAddCard: true,
+  onCardAdd: (card, columnId) => api.createCard({ ...card, columnId }),
+  onCardMove: ({ card, toColumnId }) => api.moveCard(card.id, toColumnId),
+});
+```
+
+The semantics are those described in the React [events](/en/react/events/) page: `onChange` is the state, the rest are intent; they fire on user actions, not on `setBoard`.
+
+:::note
+Flags control only what the UI offers. Validate permissions on your server too.
+:::

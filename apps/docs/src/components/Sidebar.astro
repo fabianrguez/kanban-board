@@ -1,0 +1,84 @@
+---
+import Default from "@astrojs/starlight/components/Sidebar.astro";
+import ThemeSelect from "@astrojs/starlight/components/ThemeSelect.astro";
+import LanguageSelect from "@astrojs/starlight/components/LanguageSelect.astro";
+import { frameworks } from "../frameworks";
+
+const lang = Astro.url.pathname.split("/")[1] || "es";
+const label = "Framework";
+---
+
+<div class="sl-prefs">
+  <LanguageSelect {...Astro.props} />
+  <ThemeSelect {...Astro.props} />
+</div>
+<div class="fw-picker" data-lang={lang} data-fw-list={JSON.stringify(frameworks.map(({ id, name }) => ({ id, name })))}>
+  <span class="fw-label">{label}</span>
+  <div class="fw-options" role="radiogroup" aria-label={label}>
+    {frameworks.map((f) => (
+      <button type="button" role="radio" data-fw={f.id} aria-checked="false">
+        <span class="fw-logo" set:html={f.logo} />
+        {f.name}
+      </button>
+    ))}
+  </div>
+</div>
+<Default {...Astro.props}><slot /></Default>
+
+<script>
+  import { frameworks } from "../frameworks";
+  const KEY = "kanban-docs-framework";
+  const DEFAULT = frameworks[0].id;
+  const ids = frameworks.map((f) => f.id);
+  const nameToId = Object.fromEntries(frameworks.map((f) => [f.name, f.id]));
+
+  try { localStorage.setItem("kanban-docs-lang", document.documentElement.lang); } catch {}
+
+  const picker = document.querySelector<HTMLElement>(".fw-picker")!;
+  const lang = picker.dataset.lang!;
+  const [, , section, ...rest] = location.pathname.split("/");
+  const page = rest.filter(Boolean)[0] ?? "quick-start";
+  const fromUrl = ids.includes(section) ? section : null;
+
+  let stored: string | null = null;
+  try { stored = localStorage.getItem(KEY); } catch {}
+  let active = fromUrl ?? (stored && ids.includes(stored) ? stored : DEFAULT);
+  if (fromUrl) try { localStorage.setItem(KEY, fromUrl); } catch {}
+
+  // Etiqueta cada grupo del sidebar que pertenece a un adaptador.
+  const groups = [...document.querySelectorAll<HTMLElement>("ul.top-level > li")].map((li) => {
+    const name = li.querySelector(":scope > details > summary .large")?.textContent?.trim();
+    const id = name ? nameToId[name] : undefined;
+    return { li, id };
+  });
+
+  function apply() {
+    for (const { li, id } of groups) if (id) li.hidden = id !== active;
+    for (const b of picker.querySelectorAll<HTMLButtonElement>("button"))
+      b.setAttribute("aria-checked", String(b.dataset.fw === active));
+  }
+
+  picker.addEventListener("click", (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button");
+    if (!b) return;
+    active = b.dataset.fw!;
+    try { localStorage.setItem(KEY, active); } catch {}
+    const fw = frameworks.find((f) => f.id === active)!;
+    // En una página de adaptador, navega a la equivalente; en las comunes solo cambia el sidebar.
+    if (fromUrl) location.href = `/${lang}/${active}/${fw.pages.includes(page) ? page : "quick-start"}/`;
+    else apply();
+  });
+  apply();
+</script>
+
+<style>
+  .sl-prefs { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+  .fw-picker { padding-bottom: 1rem; margin-bottom: 1rem; border-bottom: 1px solid var(--sl-color-gray-5); }
+  .fw-label { display: block; font-size: var(--sl-text-xs); text-transform: uppercase; letter-spacing: 0.05em; color: var(--sl-color-gray-3); margin-bottom: 0.5rem; }
+  .fw-options { display: grid; gap: 0.25rem; }
+  button { display: flex; align-items: center; gap: 0.6rem; width: 100%; padding: 0.45rem 0.6rem; border: 1px solid transparent; border-radius: 0.5rem; background: none; color: var(--sl-color-white); font: inherit; font-size: var(--sl-text-sm); cursor: pointer; text-align: start; }
+  button:hover { background: var(--sl-color-gray-6); }
+  button[aria-checked="true"] { border-color: var(--sl-color-accent); background: var(--sl-color-accent-low); }
+  .fw-logo { display: inline-flex; width: 1.25rem; height: 1.25rem; }
+  .fw-logo :global(svg) { width: 100%; height: 100%; }
+</style>

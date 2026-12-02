@@ -1,0 +1,46 @@
+---
+title: Eventos
+description: Todos los callbacks del tablero, con su payload y cuándo se ejecuta cada uno.
+---
+import { EventsDemo } from "../../../../components/Examples";
+
+Los eventos te cuentan **qué ha pasado**; nunca lo bloquean. Úsalos para llamar a tu API, medir analítica o sincronizar otra parte de la interfaz. Prueba el tablero: cada acción aparece en el registro.
+
+<EventsDemo lang="es" client:load />
+
+## Referencia
+
+| Evento | Payload | Se dispara cuando |
+|---|---|---|
+| `onChange` | `(board: Board)` | Tras **cualquier** cambio, con el siguiente tablero completo. |
+| `onCardMove` | `{ card, fromColumnId, toColumnId, toIndex }` | Se suelta una tarjeta en otra posición. |
+| `onColumnMove` | `{ column, fromIndex, toIndex }` | Se reordena una columna. |
+| `onCardAdd` | `(card, columnId)` | Se crea una tarjeta. |
+| `onCardEdit` | `(card, columnId)` | Se edita una tarjeta. |
+| `onCardRemove` | `(card, columnId)` | Se borra una tarjeta. |
+| `onColumnAdd` | `(column)` | Se crea una columna. |
+| `onColumnEdit` | `(column)` | Se renombra una columna. |
+| `onColumnRemove` | `(column)` | Se borra una columna. |
+
+## `onChange` frente a eventos concretos
+
+- `onChange` es el **estado**: el tablero entero, ideal para persistirlo.
+- Los demás son **intención**: lo que hizo el usuario, ideales para peticiones granulares (`PATCH /cards/:id`).
+
+Puedes usar ambos a la vez.
+
+```tsx
+<KanbanBoard
+  defaultBoard={board}
+  allowAddCard
+  onChange={(board) => localCache.set(board)}
+  onCardMove={({ card, toColumnId }) => api.moveCard(card.id, toColumnId)}
+/>
+```
+
+## Detalles
+
+- Los eventos de arrastre se disparan **al soltar**, no mientras se mueve.
+- Los eventos se disparan solo por acciones del usuario en la interfaz, no cuando cambias tú la prop `board`.
+- En [modo controlado](/es/react/controlled/) los eventos se disparan aunque ignores o rechaces `onChange`.
+- Los payloads son los mismos en el [adaptador vanilla](/es/vanilla/controls/).

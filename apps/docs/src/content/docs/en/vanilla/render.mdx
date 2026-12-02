@@ -1,0 +1,76 @@
+---
+title: Rendering
+description: Replace cards, column headers and empty columns with your own DOM nodes.
+---
+import VanillaExample from "../../../../components/VanillaExample.astro";
+
+Render functions let you decide what cards and headers look like. They return a **DOM `Node`** or a **`string`**.
+
+<VanillaExample lang="en" preset="render" />
+
+## Available functions
+
+| Option | Replaces | Context |
+|---|---|---|
+| `renderCard` | Card content | `{ card, column, actions, classNames }` |
+| `renderColumnHeader` | Column header | `{ column, actions, classNames }` |
+| `renderEmptyColumn` | “No cards” placeholder | the `column` |
+
+`renderAddCard` does not exist in the vanilla adapter.
+
+## Custom card
+
+```ts
+createKanban(el, {
+  defaultBoard,
+  renderCard: ({ card }) => {
+    const row = document.createElement("div");
+    row.className = "flex items-center justify-between text-sm";
+
+    const title = document.createElement("span");
+    title.textContent = card.title;
+    row.append(title);
+
+    if (card.data?.priority === "high") {
+      const badge = document.createElement("span");
+      badge.className = "rounded-full bg-red-100 px-2 text-[11px] text-red-700";
+      badge.textContent = "high";
+      row.append(badge);
+    }
+    return row;
+  },
+});
+```
+
+## Strings are text, not HTML
+
+If you return a string it is inserted with `textContent`. This is deliberate: card titles often come from users, and this prevents XSS.
+
+```ts
+renderColumnHeader: ({ column }) => `${column.title} (${column.cards.length})`,
+renderEmptyColumn: () => "Drop here",
+```
+
+To output markup, build elements yourself (`document.createElement`) or a `<template>`; sanitize any HTML you trust.
+
+## Actions
+
+```ts
+renderCard: ({ card, actions }) => {
+  const btn = document.createElement("button");
+  btn.textContent = `Remove ${card.title}`;
+  btn.addEventListener("click", () => actions.remove());
+  return btn;
+}
+```
+
+| Context | Actions |
+|---|---|
+| Card | `update(patch)`, `remove()` |
+| Column header | `rename(title)`, `remove()`, `addCard({ title })` |
+
+## When they run
+
+Render functions run again after every change to the board and after `update()`. Create fresh nodes each time; do not return a node you cached, since a DOM node can only live in one place.
+
+Since you replace the whole header, built-in rename and delete buttons are not drawn: add your own with `actions`.

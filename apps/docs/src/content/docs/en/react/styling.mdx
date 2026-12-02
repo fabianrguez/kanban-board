@@ -1,0 +1,66 @@
+---
+title: Styling
+description: Style every part of the board with Tailwind classes, slots and data attributes.
+---
+import { Styled } from "../../../../components/Examples";
+
+The library ships **no CSS**: everything is Tailwind classes that you can override. Use `className` for the root and `classNames` to target each part (slot).
+
+<Styled lang="en" client:load />
+
+```tsx
+<KanbanBoard
+  defaultBoard={board}
+  classNames={{ column: "bg-indigo-50", card: "border-l-4 border-indigo-400" }}
+/>
+```
+
+## Slots
+
+| Slot | Element |
+|---|---|
+| `board` | The horizontal container of columns. |
+| `column` | A column. |
+| `columnHeader` | The header row (title and buttons). |
+| `columnTitle` | The column title. |
+| `columnBody` | The list of cards. |
+| `card` | A card. |
+| `cardTitle` / `cardDescription` | Title and description inside the default card. |
+| `button` | Edit, delete, save and cancel buttons. |
+| `input` | Text fields in forms. |
+| `addCard` / `addColumn` | The “+ Add” triggers. |
+
+## How classes are merged
+
+Your classes are merged with the defaults using `tailwind-merge`, so **yours win** on conflicts: `classNames={{ column: "w-96" }}` replaces the default `w-72` instead of fighting it.
+
+## State with data attributes
+
+Draggable elements expose `data-dragging` while being dragged, so you can style it without JS:
+
+```tsx
+classNames={{ card: "data-[dragging]:opacity-40 data-[dragging]:ring-2 ring-indigo-400" }}
+```
+
+## Dark mode
+
+Add `dark:` variants in your classes as usual. If your app switches themes with a `data-theme` attribute instead of the `dark` class, declare the variant in your CSS:
+
+```css
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+```
+
+## Tailwind must see the library
+
+Because the classes live in `node_modules`, tell Tailwind v4 to scan them:
+
+```css
+@import "tailwindcss";
+@source "../node_modules/@fabianrguez/kanban-react/dist";
+```
+
+## Tips
+
+- The `button` slot styles several buttons at once. Keep its classes neutral (no colored background).
+- For structural changes, prefer [render props](/en/react/render-props/); for visuals, classNames.
+- See complete themes in [custom examples](/en/react/examples/), including shadcn/ui style in light and dark.

@@ -1,0 +1,23 @@
+---
+title: Arquitectura
+description: Núcleo agnóstico y adaptadores por framework.
+---
+
+La librería sigue el enfoque de TanStack: un **núcleo sin UI** y **adaptadores finos** por framework.
+
+| Paquete | Rol |
+|---|---|
+| `@fabianrguez/kanban-core` | Tipos, funciones puras de estado (`boardUtils`), store suscribible (`createKanbanStore`) y `labels`. Sin dependencias de UI. |
+| `@fabianrguez/kanban-react` | Adaptador React (`<KanbanBoard />`), con `@dnd-kit`. |
+| `@fabianrguez/kanban-vanilla` | Adaptador DOM (`createKanban()`), con `@dnd-kit/dom`. |
+| `@fabianrguez/kanban-storage` | Adaptadores de almacenamiento listos (localStorage, sessionStorage, IndexedDB) y hooks de React. Opcional. |
+
+Todo el comportamiento (mover, reordenar, CRUD, persistencia) vive en el núcleo; los adaptadores solo renderizan y conectan el arrastre. Para añadir otro framework (Vue, Svelte, Solid…) basta con escribir un adaptador sobre `createKanbanStore`.
+
+```ts
+import { createKanbanStore } from "@fabianrguez/kanban-core";
+
+const store = createKanbanStore({ defaultBoard: board });
+store.subscribe((board) => console.log(board));
+store.actions.moveCard(/* ... */);
+```

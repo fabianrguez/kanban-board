@@ -1,0 +1,68 @@
+---
+title: Translating the board
+description: Replace every built-in text with the labels prop, including dynamic ones.
+---
+
+Built-in texts are English by default. Pass `labels` to translate or reword any of them, in React and in vanilla alike. Missing keys fall back to English.
+
+```tsx
+<KanbanBoard
+  defaultBoard={board}
+  allowAddCard
+  labels={{
+    addCard: "+ Añadir tarjeta",
+    emptyColumn: "Sin tarjetas",
+    editCard: (title) => `Editar ${title}`,
+  }}
+/>
+```
+
+## All keys
+
+| Key | Used for |
+|---|---|
+| `addCard` / `addColumn` | The “+ Add” triggers. |
+| `add` / `save` / `cancel` | Form buttons. |
+| `emptyColumn` | Placeholder of an empty column. |
+| `cardTitle` / `columnTitle` | Field labels. |
+| `newCardTitle` / `newColumnTitle` | Labels for the new item fields. |
+| `newCardPlaceholder` / `newColumnPlaceholder` | Input placeholders. |
+| `editCard(title)` / `removeCard(title)` | Accessible labels of card buttons. |
+| `renameColumn(title)` / `removeColumn(title)` | Accessible labels of column buttons. |
+
+Keys marked with `(title)` are **functions** that receive the item title, so screen readers hear “Edit Task A”, not just “Edit”.
+
+## Full Spanish example
+
+```ts
+import type { Labels } from "@fabianrguez/kanban-react";
+
+export const es: Partial<Labels> = {
+  save: "Guardar", add: "Añadir", cancel: "Cancelar",
+  addCard: "+ Añadir tarjeta", addColumn: "+ Añadir columna",
+  emptyColumn: "Sin tarjetas",
+  cardTitle: "Título", columnTitle: "Título",
+  newCardTitle: "Título de la nueva tarjeta", newCardPlaceholder: "Escribe un título…",
+  newColumnTitle: "Título de la nueva columna", newColumnPlaceholder: "Nombre de la columna…",
+  editCard: (t) => `Editar ${t}`, removeCard: (t) => `Eliminar ${t}`,
+  renameColumn: (t) => `Renombrar ${t}`, removeColumn: (t) => `Eliminar ${t}`,
+};
+```
+
+## Switching language at runtime
+
+React: pass a different object and the board re-renders.
+
+```tsx
+<KanbanBoard defaultBoard={board} labels={lang === "es" ? es : undefined} />
+```
+
+Vanilla: use `update`.
+
+```ts
+kanban.update({ labels: es });
+```
+
+## Your own strings
+
+Texts rendered by your [render props](/en/react/render-props/) are yours: translate them with your i18n library. `labels` covers only what the board draws itself.

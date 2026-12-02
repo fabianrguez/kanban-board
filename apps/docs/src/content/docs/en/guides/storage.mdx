@@ -1,0 +1,96 @@
+---
+title: Storage
+description: Persist the board wherever you want with a storage adapter. Ready-made adapters and React hooks live in @fabianrguez/kanban-storage.
+---
+
+The board does not persist anything by default. To save it, pass a **storage adapter** with the `storage` option: you decide where it lives, the library only calls two functions.
+
+```ts
+interface StorageAdapter {
+  load(): Board | null | Promise<Board | null>;
+  save(board: Board): void | Promise<void>;
+}
+```
+
+- `load` runs once on mount. Return `null` (or an invalid board) when nothing is saved: `defaultBoard` is used instead.
+- `save` runs after every change made through the UI.
+- Both can be **synchronous or asynchronous**.
+
+It works the same in React, vanilla and `createKanbanStore`.
+
+## `@fabianrguez/kanban-storage`
+
+A separate package with ready-made adapters. It has no dependencies besides `@fabianrguez/kanban-core`.
+
+```bash
+npm install @fabianrguez/kanban-storage
+```
+
+| Adapter | Hook (React) | Saves in |
+|---|---|---|
+| `createLocalStorage(key)` | `useLocalStorage(key)` | `localStorage` |
+| `createSessionStorage(key)` | `useSessionStorage(key)` | `sessionStorage` |
+| `createIndexedDBStorage({ dbName?, storeName?, key? })` | `useIndexedDBStorage(options)` | IndexedDB |
+
+### In React: hooks
+
+The hooks (from `@fabianrguez/kanban-storage/react`) return an adapter with a **stable identity** between renders, which is what `storage` needs:
+
+```tsx
+import { KanbanBoard } from "@fabianrguez/kanban-react";
+import { useLocalStorage } from "@fabianrguez/kanban-storage/react";
+
+function App() {
+  const storage = useLocalStorage("my-board");
+  return <KanbanBoard defaultBoard={board} storage={storage} allowAddCard />;
+}
+```
+
+```tsx
+// IndexedDB: asynchronous, handles bigger boards
+const storage = useIndexedDBStorage({ dbName: "my-app", key: "board-1" });
+```
+
+### Outside React: factories
+
+```ts
+import { createKanban } from "@fabianrguez/kanban-vanilla";
+import { createSessionStorage } from "@fabianrguez/kanban-storage";
+
+createKanban(el, { defaultBoard, storage: createSessionStorage("my-board") });
+```
+
+If you use the factories inside a React component, create the adapter **outside** the component or memoize it: a new object on every render is treated as another storage and is loaded again.
+
+## Your own adapter: REST API
+
+```tsx
+const api: StorageAdapter = {
+  load: () => fetch("/api/board").then((r) => (r.ok ? r.json() : null)),
+  save: (board) =>
+    fetch("/api/board", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(board),
+    }).then(() => {}),
+};
+
+<KanbanBoard defaultBoard={emptyBoard} storage={api} onStorageError={(e) => toast.error("Could not save")} />
+```
+
+Any other backend (Supabase, Firebase, a file, `electron-store`…) is the same two functions.
+
+## Behavior with async storage
+
+- The board starts with `defaultBoard` and is replaced when `load` resolves. Show your own skeleton if the flash matters.
+- If the user changes the board **before** the load finishes, their change wins and the loaded board is discarded.
+- The loaded board is **not** saved back, and it does not fire card or column events (in vanilla/core, `onChange` does fire).
+- Saves are fire-and-forget: they are not queued, so with a slow server the last request to arrive wins. Debounce or serialize inside your adapter if that matters.
+- Errors never throw: they go to `onStorageError(error)` (default `console.error`).
+- In the core store, `await store.ready` waits for the initial load.
+
+## Notes
+
+- In React, storage applies to [uncontrolled mode](/en/react/quick-start/) only. In [controlled mode](/en/react/controlled/) you own persistence in your own `onChange`.
+- Validate on the server: `load` accepts any `{ columns: [...] }`.
+- There used to be a `storageKey` prop; replace it with `storage={useLocalStorage(key)}` (or `createLocalStorage(key)`).

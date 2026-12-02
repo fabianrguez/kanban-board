@@ -1,0 +1,68 @@
+---
+title: Traducir el tablero
+description: Sustituye cada texto integrado con la prop labels, incluidos los dinámicos.
+---
+
+Los textos integrados están en inglés por defecto. Pasa `labels` para traducir o reformular cualquiera de ellos, igual en React que en vanilla. Las claves que falten usan el inglés.
+
+```tsx
+<KanbanBoard
+  defaultBoard={board}
+  allowAddCard
+  labels={{
+    addCard: "+ Añadir tarjeta",
+    emptyColumn: "Sin tarjetas",
+    editCard: (title) => `Editar ${title}`,
+  }}
+/>
+```
+
+## Todas las claves
+
+| Clave | Se usa para |
+|---|---|
+| `addCard` / `addColumn` | Los disparadores “+ Añadir”. |
+| `add` / `save` / `cancel` | Botones de formulario. |
+| `emptyColumn` | Texto de una columna vacía. |
+| `cardTitle` / `columnTitle` | Etiquetas de campo. |
+| `newCardTitle` / `newColumnTitle` | Etiquetas de los campos de nuevo elemento. |
+| `newCardPlaceholder` / `newColumnPlaceholder` | Placeholders de los inputs. |
+| `editCard(title)` / `removeCard(title)` | Etiquetas accesibles de los botones de tarjeta. |
+| `renameColumn(title)` / `removeColumn(title)` | Etiquetas accesibles de los botones de columna. |
+
+Las claves con `(title)` son **funciones** que reciben el título del elemento, de modo que un lector de pantalla oye “Editar Tarea A” y no solo “Editar”.
+
+## Ejemplo completo en español
+
+```ts
+import type { Labels } from "@fabianrguez/kanban-react";
+
+export const es: Partial<Labels> = {
+  save: "Guardar", add: "Añadir", cancel: "Cancelar",
+  addCard: "+ Añadir tarjeta", addColumn: "+ Añadir columna",
+  emptyColumn: "Sin tarjetas",
+  cardTitle: "Título", columnTitle: "Título",
+  newCardTitle: "Título de la nueva tarjeta", newCardPlaceholder: "Escribe un título…",
+  newColumnTitle: "Título de la nueva columna", newColumnPlaceholder: "Nombre de la columna…",
+  editCard: (t) => `Editar ${t}`, removeCard: (t) => `Eliminar ${t}`,
+  renameColumn: (t) => `Renombrar ${t}`, removeColumn: (t) => `Eliminar ${t}`,
+};
+```
+
+## Cambiar de idioma en caliente
+
+React: pasa otro objeto y el tablero se vuelve a pintar.
+
+```tsx
+<KanbanBoard defaultBoard={board} labels={lang === "es" ? es : undefined} />
+```
+
+Vanilla: usa `update`.
+
+```ts
+kanban.update({ labels: es });
+```
+
+## Tus propios textos
+
+Los textos que pintan tus [render props](/es/react/render-props/) son tuyos: tradúcelos con tu librería de i18n. `labels` cubre solo lo que el tablero dibuja por sí mismo.
